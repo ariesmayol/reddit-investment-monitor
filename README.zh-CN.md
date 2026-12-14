@@ -59,9 +59,9 @@ uv run --frozen python -m insights demo
 
 ## 安装 Skill
 
-[reddit-insights](skills/reddit-insights/SKILL.md) 可以让 Claude Code、Codex 和其他支持 [Agent Skills](https://agentskills.io/specification) 的工具分析已有报告。它按股票代码或主题筛选讨论，说明哪些社区开始关注，并列出值得核查的原帖。Skill 不会抓取 Reddit、启动定时任务或调用额外的模型 API。
+[reddit-insights](skills/reddit-insights/SKILL.md) 可独立安装到 Claude Code、Codex 或其他支持 [Agent Skills](https://agentskills.io/specification) 的客户端。无需部署本仓库、创建 GitHub 副本或设置定时任务。可以直接扫描获准访问的社区，也可以读取已有报告。
 
-在要使用它的项目目录中运行以下命令。安装需要 Node.js 和 npx，读取报告需要 Python 3.11 或更高版本，无需第三方 Python 包。
+安装需要 Node.js 和 npx。离线示例和报告读取只需 Python 3.11 或更新版本。直接采集另需 [uv](https://docs.astral.sh/uv/) 和覆盖该用途的 Reddit API 授权。
 
 ```sh
 npx skills add ariesmayol/reddit-investment-monitor --skill reddit-insights -a claude-code codex
@@ -74,7 +74,18 @@ npx skills add ariesmayol/reddit-investment-monitor --skill reddit-insights -a c
 | [Claude Code](https://code.claude.com/docs/en/skills) | `/reddit-insights 用模拟报告分析 ZETAQ 的讨论变化` |
 | [Codex](https://developers.openai.com/codex/skills/) | `$reddit-insights 用模拟报告分析 AI 泡沫讨论` |
 
-分析自己的数据时，提供生成的 `report.md` 路径，或指定私有副本 `OWNER/REPO`。读取 GitHub 需要已登录且有访问权限的 `gh`，默认使用最近一次成功运行的 `private-report` 附件。附件过期后可改用之前保存的报告。仅在需要原帖链接时加 `--links`。允许客户端读取私有报告前，请确认其数据处理方式。
+**按需采集**。确认 [Reddit 授权](https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy) 后，在环境变量或本机 `~/.config/reddit-insights/.env` 中设置 `REDDIT_CLIENT_ID`、`REDDIT_CLIENT_SECRET` 和 `REDDIT_USER_AGENT`。不要把密钥发到对话或提交到 GitHub。可以直接问 `$reddit-insights 对比 r/stocks 和 r/ValueInvesting 最近两周的 NVDA 讨论，列出值得核查的原帖`。
+
+以下命令从安装后的 Skill 目录运行。第一条完全离线，第二条由 uv 安装脚本依赖并只读访问 Reddit。
+
+```sh
+python3 scripts/scan.py --demo --ticker NVDA
+uv run --no-project --script scripts/scan.py --live --subs stocks ValueInvesting --ticker NVDA --links
+```
+
+可加 `--lang zh`、`--topic "AI bubble"` 或 `--html review.html`。默认每个社区最多读取 500 个新帖，比较相邻两个 7 天窗口。只返回统计、筛选线索和按需提供的链接。不会单独调用大模型 API，当前 Agent 可读取输出。单社区可查看热度和主题，跨社区观察需要至少两个社区。
+
+读取已有报告时，提供生成的 `report.md` 路径，或指定私有副本 `OWNER/REPO`。读取 GitHub 需要已登录且有访问权限的 `gh`，默认使用最近一次成功运行的 `private-report` 附件。附件过期后可改用之前保存的报告。仅在需要原帖链接时加 `--links`。允许客户端读取私有报告前，请确认其数据处理方式。
 
 在本仓库根目录也能直接测试离线示例。
 

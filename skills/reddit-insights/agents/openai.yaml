@@ -1,4 +1,4 @@
 interface:
   display_name: "Reddit Investment Monitor"
-  short_description: "Compare Reddit attention and shortlist research posts"
-  default_prompt: "Use $reddit-insights to summarize a Reddit Investment Monitor report and suggest posts to check."
+  short_description: "Scan Reddit discussions or analyze saved reports"
+  default_prompt: "Use $reddit-insights to compare recent ticker attention across investment subreddits."

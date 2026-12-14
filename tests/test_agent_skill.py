@@ -52,3 +52,51 @@ class AgentSkill(TestCase):
         self.assertEqual(len(result["shortlist_links"]), 1)
         self.assertTrue(result["shortlist_links"][0]["url"].startswith("https://www.reddit.com/comments/mock"))
         self.assertIn("ZETAQ", result["shortlist_links"][0]["row"])
+
+
+class StandaloneScan(TestCase):
+    def test_scanner_uses_current_rules(self):
+        for name in ("ticker_extractor.py", "discovery.py", "radar.py"):
+            self.assertEqual((SKILL / "scripts/monitor" / name).read_bytes(),
+                             (ROOT / "insights" / name).read_bytes())
+
+    def test_portable_direct_scan(self):
+        import shutil
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            shutil.copytree(SKILL, folder / "standalone")
+            script = folder / "standalone/scripts/scan.py"
+            cmd = [sys.executable, "-S", str(script), "--demo", "--subs", "r/stocks",
+                   "--ticker", "nvda", "--topic", "AI bubble", "--links", "--html", "demo.html"]
+            data = json.loads(subprocess.check_output(cmd, cwd=folder))
+            self.assertEqual(data["focus"]["by_community"], {"stocks": [1, 5]})
+            self.assertEqual(data["cards"][1]["rows"], [])
+            html = (folder / "demo.html").read_text()
+            self.assertIn("SIMULATED", html)
+            self.assertNotIn("reddit.com/comments/", html)
+            self.assertNotIn("example0x", html)
+            short = json.loads(subprocess.check_output(
+                [sys.executable, "-S", str(script), "--demo", "--post-limit", "3"], cwd=folder))
+            self.assertTrue(short["warning"])
+            self.assertFalse(short["cards"][0]["rows"])
+
+    def test_read_only_listing(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+            import scan
+        api = Mock()
+        now = scan.datetime.now(scan.timezone.utc).timestamp()
+        api.subreddit.return_value.new.return_value = [
+            SimpleNamespace(id="mockpost", created_utc=now-80, stickied=False,
+                            title="NVDA AI bubble", selftext="10-K risk " + "privateword " * 300,
+                            num_comments=42)]
+        output = io.StringIO()
+        with patch.object(scan, "client", return_value=api), redirect_stdout(output), patch.object(
+            sys, "argv", ["scan.py", "--live", "--subs", "stocks", "--ticker", "NVDA", "--links"]
+        ):
+            scan.main()
+        api.subreddit.assert_called_once_with("stocks")
+        api.subreddit.return_value.new.assert_called_once_with(limit=500)
+        self.assertNotIn("privateword", output.getvalue())
+        self.assertIn("https://www.reddit.com/comments/mockpost", output.getvalue())

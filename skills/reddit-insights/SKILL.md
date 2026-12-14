@@ -1,15 +1,33 @@
 ---
 name: reddit-insights
-description: Analyze Reddit Investment Monitor reports in English or Chinese. Use for Reddit 投资观察, ticker attention, cross-community activity, changes in themes such as AI 泡沫, and research shortlists. Reads existing snapshots only.
+description: Scan investment subreddits on demand or analyze saved Reddit Investment Monitor reports. Use for Reddit 投资观察, 股票讨论热度, community comparisons, rising themes, AI 泡沫 and research shortlists. Supports English and Chinese.
 ---
 
 # Reddit Investment Monitor
 
-Reply in the user's language. Resolve the bundled `scripts/report.py` relative to this SKILL.md. Pass absolute paths for user files. Use Python 3.11+ with the standard library. The script prints JSON. If execution is unavailable, read the supplied Markdown directly.
+Reply in the user's language. Resolve script paths relative to this SKILL.md. Run scripts by absolute path even when the current project is unrelated. Python 3.11+ is required. Do not clone the dashboard project or require GitHub for direct scans.
 
-## Select the source
+## Standalone scan
 
-- For a demo or tutorial, run `python3 scripts/report.py --demo`. The bundled [example](references/demo.md) contains fictional tickers, prices and dates. Label it as simulated. Never substitute it for a current report.
+For current discussion, use the read-only Reddit API when the user has approved access. Default to r/stocks, r/ValueInvesting and r/wallstreetbets if no communities are specified. For a saved report or the user's existing monitor use the snapshot reader below.
+
+```sh
+uv run --no-project --script scripts/scan.py --live --subs stocks --lang zh
+uv run --no-project --script scripts/scan.py --live --subs ValueInvesting wallstreetbets --ticker NVDA --links
+uv run --no-project --script scripts/scan.py --live --topic "AI bubble" --limit 5
+python3 scripts/scan.py --demo --ticker NVDA --lang zh
+```
+
+- Live scans use PRAW and python-dotenv via uv. Alternatively install `praw==7.7.1` and `python-dotenv>=1,<2` into a dedicated environment and run the same script with python3. Offline demo mode requires only Python.
+- Read credentials from environment variables or `~/.config/reddit-insights/.env`. A user-specified file can be passed with `--env-file`. Required names are `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and `REDDIT_USER_AGENT`. Never ask for values in chat or display credentials. If missing, explain local setup. Do not search unrelated projects for keys.
+- Output is JSON by default. Add `--html /absolute/new-file.html` when requested. Links require `--links`. No post text or author names are returned. Use only the aggregate metadata for your analysis unless the user supplies source material. The host agent can see tool output.
+- The scan reads up to 500 newest posts per subreddit by default, capped at 1000 with `--post-limit`. It compares the last seven days with the preceding seven. A false coverage flag means the listing did not reach 14 days. Do not present other time windows as measured.
+- Use `focus` and `top_mentions` for single-community questions. Focus counts and the shortlist apply both filters. The first three discovery tables always describe the full sample. Cross-community reach needs at least two communities. Tickers use a bundled starter list plus the requested symbol. Use uppercase codes in queries. Bare ambiguous codes may be excluded. Topic matches are case-insensitive literal phrases or English topic labels. Translate Chinese questions into matching English terms such as "AI bubble" or "AI spending".
+- When a live scan fails, report that limitation. Do not quietly replace it with a demo or trigger external workflows.
+
+## Saved reports
+
+- For a saved-report demo, run `python3 scripts/report.py --demo`. The separate bundled [example](references/demo.md) contains fictional tickers, prices and dates. Label it as simulated. Never substitute it for a current report.
 - For a file, run `python3 scripts/report.py --report "/path/to/report.md"`. Accept a generated English Markdown report or a Chinese daily or weekly report. A project's setup README is not a report.
 - For the latest private template run, use `python3 scripts/report.py --latest --repo OWNER/REPO` with the user's authenticated GitHub CLI. Use the requested repository or the configured `REDDIT_INSIGHTS_REPO`. This reads the latest successful main-branch live.yml artifact. If it expired, request a saved report or identify the dated local snapshot used instead.
 - For a monitor that commits Chinese reports to main, add `--committed` to the latest command. The reader pins README.md and optional tickers.csv to the same commit. For a local Chinese README, its sibling ticker CSV should come from the same snapshot.

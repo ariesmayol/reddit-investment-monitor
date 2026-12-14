@@ -59,9 +59,9 @@ In the sandbox, filter for `ZETAQ`, switch between candles and a line chart, or 
 
 ## Install the skill
 
-[reddit-insights](skills/reddit-insights/SKILL.md) lets Claude Code, Codex and other [Agent Skills](https://agentskills.io/specification) clients read existing reports. Ask about a ticker or theme, see which communities picked it up, or request a reading shortlist. The skill does not collect Reddit data, start workflows or call a separate model API.
+[reddit-insights](skills/reddit-insights/SKILL.md) runs independently in Claude Code, Codex and other [Agent Skills](https://agentskills.io/specification) clients. Scan approved subreddits directly or analyze a saved report without deploying the dashboard, creating a GitHub copy or scheduling a workflow.
 
-Run this from the project where you want to use the skill. The installer uses Node.js and npx. The reader uses Python 3.11+ with no third-party Python packages.
+Install with Node.js and npx. Offline examples and saved reports need only Python 3.11+. Direct scans also need [uv](https://docs.astral.sh/uv/) and approved Reddit API access for your use case.
 
 ```sh
 npx skills add ariesmayol/reddit-investment-monitor --skill reddit-insights -a claude-code codex
@@ -74,7 +74,18 @@ For one client, keep only its name after `-a`. For other clients, run `npx skill
 | [Claude Code](https://code.claude.com/docs/en/skills) | `/reddit-insights Show how attention to ZETAQ changed in the demo.` |
 | [Codex](https://developers.openai.com/codex/skills/) | `$reddit-insights Summarize AI bubble mentions in the demo.` |
 
-For your own data, supply the generated `report.md` path or name your private template copy as `OWNER/REPO`. GitHub access requires an authenticated `gh` CLI with repository access. The reader uses the latest successful run's `private-report` artifact. Use a saved report if the artifact has expired. Request `--links` only for original reading links. Check how your agent handles private data before sharing a report.
+**On-demand collection**. With [approved access](https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy), set `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and `REDDIT_USER_AGENT` in your environment or `~/.config/reddit-insights/.env`. Keep credentials out of chat and Git. Try `$reddit-insights Compare NVDA discussions in r/stocks and r/ValueInvesting this week versus last week and include reading links.`
+
+Run these commands from the installed skill directory. The first runs offline. The second uses uv to install script dependencies and reads Reddit.
+
+```sh
+python3 scripts/scan.py --demo --ticker NVDA
+uv run --no-project --script scripts/scan.py --live --subs stocks ValueInvesting --ticker NVDA --links
+```
+
+Add `--lang zh`, `--topic "AI bubble"` or `--html review.html` as needed. Each scan compares consecutive seven-day windows using up to 500 recent posts per community by default. The agent receives counts, screening cues and optional links. No separate LLM API is called. Single-community scans support rankings and themes. Reach comparisons need multiple communities.
+
+For saved reports, supply the generated `report.md` path or name your private template copy as `OWNER/REPO`. GitHub access requires an authenticated `gh` CLI with repository access. The reader uses the latest successful run's `private-report` artifact. Use a saved report if the artifact has expired. Request `--links` only for original reading links. Check how your agent handles private data before sharing a report.
 
 You can also try the offline example from this repository's root.
 
