@@ -18,7 +18,7 @@ Python 生成的静态看板和报告可以直接打开。核心分析无需大�
 
 [![Reddit 模拟看板，展示异常热度、跨社区扩散、升温中的叙事和深度原帖候选](docs/images/dashboard-zh.png)](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)
 
-[快速开始](#快速开始) · [看板解读](#看板解读) · [私有部署](#私有部署) · [大模型设置](#大模型设置) · [常见问题](#常见问题) · [参与贡献](#参与贡献) · [许可证](#许可证)
+[快速开始](#快速开始) · [安装 Skill](#安装-skill) · [看板解读](#看板解读) · [私有部署](#私有部署) · [大模型设置](#大模型设置) · [常见问题](#常见问题) · [参与贡献](#参与贡献) · [许可证](#许可证)
 
 ## 选择使用方式
 
@@ -56,6 +56,31 @@ uv run --frozen python -m insights demo
 | 示例报告和代码统计 | 与英文版共用，字段为英文 | `report.md`、`tickers.csv` |
 
 在离线模拟页筛选虚构代码 `ZETAQ`，切换日 K 和折线，或显示 20 日均线。也可以在压力测试计算器里修改假设跌幅，观察资金需求和潜在盈亏。刷新页面或切换语言会重置输入。
+
+## 安装 Skill
+
+[reddit-insights](skills/reddit-insights/SKILL.md) 可以让 Claude Code、Codex 和其他支持 [Agent Skills](https://agentskills.io/specification) 的工具分析已有报告。它按股票代码或主题筛选讨论，说明哪些社区开始关注，并列出值得核查的原帖。Skill 不会抓取 Reddit、启动定时任务或调用额外的模型 API。
+
+在要使用它的项目目录中运行以下命令。安装需要 Node.js 和 npx，读取报告需要 Python 3.11 或更高版本，无需第三方 Python 包。
+
+```sh
+npx skills add ariesmayol/reddit-investment-monitor --skill reddit-insights -a claude-code codex
+```
+
+只用一个客户端时，保留对应的名称即可。其他兼容工具可以运行 `npx skills add ariesmayol/reddit-investment-monitor --skill reddit-insights` 选择客户端，或将整个 [reddit-insights 目录](skills/reddit-insights/)复制到客户端的技能目录。
+
+| 客户端 | 第一次试用 |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `/reddit-insights 用模拟报告分析 ZETAQ 的讨论变化` |
+| [Codex](https://developers.openai.com/codex/skills/) | `$reddit-insights 用模拟报告分析 AI 泡沫讨论` |
+
+分析自己的数据时，提供生成的 `report.md` 路径，或指定私有副本 `OWNER/REPO`。读取 GitHub 需要已登录且有访问权限的 `gh`，默认使用最近一次成功运行的 `private-report` 附件。附件过期后可改用之前保存的报告。仅在需要原帖链接时加 `--links`。允许客户端读取私有报告前，请确认其数据处理方式。
+
+在本仓库根目录也能直接测试离线示例。
+
+```sh
+python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
+```
 
 ## 看板解读
 
@@ -144,13 +169,14 @@ uv run --frozen python -m insights demo
 | [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) | 报告生成、模板和中文翻译 |
 | [tests](tests/) · [docs](docs/) | 离线测试和公开演示 |
 
-先运行测试。如果改动影响页面或报告，请继续执行后面三条命令，更新[持续集成检查](.github/workflows/demo.yml)会比对的五个文件。
+先运行测试。如果改动影响页面或报告，请继续执行后面的命令，同步更新[持续集成检查](.github/workflows/demo.yml)会比对的演示文件和 Skill 样本。
 
 ```sh
 uv run --frozen python -m unittest discover -s tests
 uv run --frozen python -m insights demo
 cp build/demo/index.html build/demo/zh.html build/demo/sandbox.html build/demo/sandbox-zh.html docs/
 cp build/demo/report.md docs/demo.md
+cp build/demo/report.md skills/reddit-insights/references/demo.md
 ```
 
 ## 许可证

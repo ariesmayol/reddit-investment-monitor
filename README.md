@@ -18,7 +18,7 @@ Python generates static dashboards and reports without requiring an LLM, databas
 
 [![Simulated Reddit dashboard showing unusual attention, cross-community reach, emerging narratives and the research shortlist](docs/images/dashboard-en.png)](https://ariesmayol.github.io/reddit-investment-monitor/)
 
-[Quick start](#quick-start) · [Method](#how-to-read-the-dashboard) · [Private setup](#private-setup) · [LLM settings](#optional-llm-brief) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [License](#license)
+[Quick start](#quick-start) · [Install the skill](#install-the-skill) · [Method](#how-to-read-the-dashboard) · [Private setup](#private-setup) · [LLM settings](#optional-llm-brief) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [License](#license)
 
 ## Choose a mode
 
@@ -56,6 +56,31 @@ Open files directly from `build/demo/`. The first dependency installation needs 
 | Sample report and ticker counts | `report.md`, `tickers.csv` | Same files, English labels |
 
 In the sandbox, filter for `ZETAQ`, switch between candles and a line chart, or toggle the 20-session moving average. Change the assumed decline in the put calculator to see the cash requirement and potential loss. Reloading or switching languages resets the inputs.
+
+## Install the skill
+
+[reddit-insights](skills/reddit-insights/SKILL.md) lets Claude Code, Codex and other [Agent Skills](https://agentskills.io/specification) clients read existing reports. Ask about a ticker or theme, see which communities picked it up, or request a reading shortlist. The skill does not collect Reddit data, start workflows or call a separate model API.
+
+Run this from the project where you want to use the skill. The installer uses Node.js and npx. The reader uses Python 3.11+ with no third-party Python packages.
+
+```sh
+npx skills add ariesmayol/reddit-investment-monitor --skill reddit-insights -a claude-code codex
+```
+
+For one client, keep only its name after `-a`. For other clients, run `npx skills add ariesmayol/reddit-investment-monitor --skill reddit-insights` to choose an agent, or copy the entire [skill directory](skills/reddit-insights/) to your client's skills folder.
+
+| Client | First prompt |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `/reddit-insights Show how attention to ZETAQ changed in the demo.` |
+| [Codex](https://developers.openai.com/codex/skills/) | `$reddit-insights Summarize AI bubble mentions in the demo.` |
+
+For your own data, supply the generated `report.md` path or name your private template copy as `OWNER/REPO`. GitHub access requires an authenticated `gh` CLI with repository access. The reader uses the latest successful run's `private-report` artifact. Use a saved report if the artifact has expired. Request `--links` only for original reading links. Check how your agent handles private data before sharing a report.
+
+You can also try the offline example from this repository's root.
+
+```sh
+python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
+```
 
 ## How to read the dashboard
 
@@ -141,13 +166,14 @@ Regenerate the private report to apply. The live build makes at most one model r
 | [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) | Reports, templates and localization |
 | [tests](tests/) · [docs](docs/) | Offline tests and published demo |
 
-Run the tests. If you change generated output, also rebuild and copy the five demo files checked by [CI](.github/workflows/demo.yml).
+Run the tests. If you change generated output, also rebuild and copy the demo files and skill fixture checked by [CI](.github/workflows/demo.yml).
 
 ```sh
 uv run --frozen python -m unittest discover -s tests
 uv run --frozen python -m insights demo
 cp build/demo/index.html build/demo/zh.html build/demo/sandbox.html build/demo/sandbox-zh.html docs/
 cp build/demo/report.md docs/demo.md
+cp build/demo/report.md skills/reddit-insights/references/demo.md
 ```
 
 ## License
