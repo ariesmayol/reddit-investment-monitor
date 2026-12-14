@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Reddit 投资观察 · 市场行情与模拟讨论</title>
+</head><body><main>
+<style>
+:root{--bg:#091018;--surface:#101b27;--edge:#233242;--ink:#ecf3fa;--dim:#9badc1;--up:#49dfb3;--down:#ff8391;--amber:#ffca75;--tint:#173337;--hover:#192a39;color-scheme:dark}
+:root.light{--bg:#eff3f6;--surface:#fff;--edge:#dce4eb;--ink:#132739;--dim:#50647a;--up:#00765d;--down:#c03952;--amber:#a05a00;--tint:#ddf5ed;--hover:#f3f7fa;color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:12px}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1330px;margin:auto;padding:0 3% 48px}
+header,.row,nav,.heading,.cluster{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,.heading{justify-content:space-between}header{padding:22px 0 18px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(17px,2vw,22px);letter-spacing:-.7px}h2,h3{font-size:18px;margin-bottom:6px}
+small,footer,.muted{font-size:13px;color:var(--dim)}footer{margin-top:18px}
+a,button{color:var(--up);text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
+input,select,button{max-width:100%;font:inherit;background:var(--bg);color:var(--ink);border-radius:7px;border:1px solid var(--edge);padding:7px 10px}
+button{font-size:13px;font-weight:550}button:hover,button[aria-pressed=true]{background:var(--tint);color:var(--up)}input[type=number]{width:90px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--up)}
+.logo{width:34px;height:34px;background:var(--up);border-radius:10px;display:grid;place-items:center}
+.pill{font:600 11px system-ui;letter-spacing:.5px;color:var(--amber);border:1px solid var(--edge);padding:6px 10px;border-radius:30px}
+.tape{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border:1px solid var(--edge);border-radius:12px;overflow:auto}
+.tape>div{padding:12px 17px;border-right:1px solid var(--edge);white-space:nowrap}.tape>div:last-child{border:0}
+.tape strong{font-size:17px;margin-right:8px}.up{color:var(--up)}.down{color:var(--down)}.mono{font-family:ui-monospace,monospace}
+.terminal{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin:16px 0}
+article,.panel{background:var(--surface);border:1px solid var(--edge);border-radius:14px;padding:20px;min-width:0}
+article{margin:14px 0}.cluster{gap:6px}.switch{display:flex;gap:3px}.switch button{background:transparent;border:1px solid transparent;padding:5px 9px;color:var(--dim)}
+.switch button[aria-pressed=true]{background:var(--tint);color:var(--up)}
+#chartHost{height:320px;position:relative;margin-top:6px}
+#readout{min-height:24px;margin:14px 0 0;font:12px/1.8 ui-monospace,monospace;color:var(--dim)}
+#activeSymbol{font-size:23px;font-weight:750;letter-spacing:-.6px}
+#last{font-size:23px;font-weight:500}.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.4px;color:var(--dim)}
+#side{padding:15px 6px 6px}.sidehead{padding:0 10px 12px}.stock{display:grid;width:100%;align-items:center;grid-template-columns:1.1fr 1fr .75fr .95fr;text-align:right;gap:6px;padding:11px 9px;background:transparent;border:1px solid transparent;font-size:13px}
+.stock:first-child{text-align:right}.stock span:first-child{text-align:left;font-weight:bold}.stock[aria-pressed=true]{border-color:var(--edge)}
+.stock svg{width:100%;height:25px}.stock.labels{font-size:11px;color:var(--dim);border-top:1px solid var(--edge);padding-bottom:4px}
+#picker{max-height:360px;overflow:auto}
+#focus{border-top:1px solid var(--edge);margin:14px 9px 0;padding:13px 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#focus b{display:block;font-size:16px}#focus small{font-size:12px}
+nav{margin:18px 0;gap:6px}nav a{padding:6px 11px;border:1px solid var(--edge);border-radius:20px;color:var(--dim);font-weight:550;font-size:13px}nav a:hover{color:var(--up);text-decoration:none;background:var(--tint)}
+.scroll{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{padding:10px 12px;border-bottom:1px solid var(--edge)}th{color:var(--dim);font-size:12px;font-weight:550;background:var(--bg)}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:650}
+tr:hover{background:var(--hover)}td button{color:var(--up);border:0;background:transparent;padding:2px}
+.bar{display:inline-block;width:60px;margin-right:8px;text-align:left}.bar i{display:inline-block;height:6px;border-radius:4px;background:var(--up)}
+#risk{color:var(--up);font-weight:600}article p{padding:12px 0}
+details{margin-top:10px;color:var(--dim);font-size:12px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#list{max-height:500px;overflow:auto}#list p{border-bottom:1px solid var(--edge)}
+#stats{color:var(--dim);margin:10px 0;font-size:13px}#stats strong{color:var(--ink)}
+@media(max-width:900px){.terminal{grid-template-columns:1fr}#picker{display:grid;grid-template-columns:1fr 1fr;gap:4px}.stock.labels{display:none}.stock{font-size:12px;grid-template-columns:1fr .8fr .6fr .9fr;padding:8px}.tape{grid-template-columns:repeat(5,minmax(152px,1fr))}.tape>div{padding:10px 12px}}
+@media(max-width:620px){main{padding:0 12px 24px}.panel,article{padding:13px}#chartHost{height:255px}#focus{grid-template-columns:repeat(4,1fr)}#focus small{font-size:10px}#picker{display:flex;overflow:auto}.stock{min-width:144px;display:flex;flex-wrap:wrap;justify-content:space-between;background:var(--bg)}.stock svg{display:none}.stock .count{width:100%;text-align:left}td,th{padding:9px}.heading input{width:100%}.tape strong{font-size:15px}#readout{font-size:11px}header{padding:14px 0}.switch button{padding:5px 7px}}
+</style>
+<header><div class="cluster"><div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#082028" stroke-width="2.4"><path d="M3 16L9 10L13 14L21 5M15 5H21V11M3 20H21"/></svg></div><h1>Reddit 投资观察</h1></div>
+<div class="cluster"><a href="sandbox-zh.html">离线模拟 ↗</a><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="pill" id="language" lang="en" href="index.html" hreflang="en">English</a>
+<script>
+(() => {
+  const toggle=document.getElementById('language');
+  const key='reddit-monitor-language';
+  toggle.addEventListener('click',()=>{
+    try {localStorage.setItem(key,toggle.lang)} catch {}
+  });
+  try {
+    if(location.pathname.endsWith('/') && localStorage.getItem(key)==='zh-CN'){
+      location.replace('zh.html'+location.search+location.hash);
+    }
+  } catch {}
+})();
+</script><button id="mode">浅色模式</button></div></header>
+<style>
+#market{height:460px;margin-top:14px;position:relative}
+#widget,.tradingview-widget-container{height:100%;width:100%}
+#message{position:absolute;top:38%;width:100%;text-align:center;color:var(--dim)}
+#message:empty{display:none}
+#marketPanel{padding:16px}
+#companies{display:grid;gap:6px;margin:16px 0}
+.company{display:grid;grid-template-columns:70px 1fr 48px;gap:8px;text-align:left;align-items:center;padding:11px}
+.company strong{font-size:15px}
+.company span:last-child{text-align:right}
+.meter{background:var(--edge);border-radius:4px;height:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--up)}
+.sim{color:var(--amber)}.panel p{margin:10px 0 0;color:var(--dim);font-size:13px}
+#attention{border-top:1px solid var(--edge);padding-top:12px}
+#attention b{display:block;font-size:18px}
+#title{font-size:21px;letter-spacing:-.4px}
+#summary{padding:10px 0}
+#summary button{border:0;background:transparent;color:var(--up);padding:0}
+footer{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){ #companies{grid-template-columns:repeat(3,1fr)}.company{grid-template-columns:1fr auto}.meter{grid-row:2;grid-column:1/-1}}
+@media(max-width:580px){ #market{height:370px}#marketPanel{padding:10px}.company{padding:8px;gap:4px}.company strong{font-size:13px}}
+</style>
+<div class="row" id="summary"><span><b class="up">市场行情</b> 由 TradingView 提供 · 可能延迟</span>
+<span class="sim">Reddit 讨论均为模拟数据 · 固定示例</span></div>
+<details style="margin:0;font-size:13px">
+<summary>为什么使用模拟 Reddit 数据？</summary>
+<p style="margin-top:6px;max-width:85ch">使用固定样本，无需 Reddit API 密钥就能了解热度和主题的计算方式，方便复现结果，也能避免转载用户原帖。只有 TradingView 图表使用真实行情，数据可能延迟。热度分数和主题变化均不反映当前社区情绪。</p>
+</details>
+<style>
+.discover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 24px}
+.discover article{margin:0;padding:16px}
+.discover h3{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.discover h3 b{color:var(--up);font:600 12px ui-monospace,monospace}
+.discover td,.discover th{font-size:12px;padding:8px 6px}
+.discover td:last-child,.discover th:last-child{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:85px}
+.discover article:nth-child(odd) td:nth-child(3){color:var(--up)}
+.discover td:first-child{white-space:normal;min-width:65px}
+.discover small{line-height:1.4;display:block}
+@media(max-width:960px){.discover{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="row" style="margin-top:18px"><strong>Reddit 讨论变化</strong>
+<span class="pill">模拟数据 · 不含真实帖子</span></div>
+<small>前 7 天 → 近 7 天 · 各期去重篇数 79 → 99</small>
+
+<div class="discover">
+
+<article><h3><b>01</b>异常热度</h3><small>至少 3 篇，篇数和占比同时上升。按占比增幅排序。</small>
+<div class="scroll"><table><thead><tr><th>代码</th><th>篇数</th><th>增加百分点</th><th>社区数</th></tr></thead>
+<tbody><tr><td>NVDA</td><td>16 → 27</td><td>+7.02</td><td>5</td></tr>
+<tr><td>MSFT</td><td>2 → 9</td><td>+6.56</td><td>5</td></tr>
+<tr><td>AMD</td><td>7 → 13</td><td>+4.27</td><td>5</td></tr>
+<tr><td>SPY</td><td>15 → 20</td><td>+1.21</td><td>5</td></tr>
+</tbody></table></div></article>
+
+<article><h3><b>02</b>跨社区扩散</h3><small>按本周首次观察排序，+ 表示上周未见。先后顺序不能证明传播关系。</small>
+<div class="scroll"><table><thead><tr><th>代码</th><th>社区数</th><th>首次观察顺序</th></tr></thead>
+<tbody><tr><td>MSFT</td><td>2 → 5</td><td>+SecurityAnalysis → +ETFs → +wallstreetbets → stocks → ValueInvesting</td></tr>
+<tr><td>NVDA</td><td>2 → 5</td><td>+ETFs → ValueInvesting → stocks → +wallstreetbets → +SecurityAnalysis</td></tr>
+<tr><td>SPY</td><td>3 → 5</td><td>wallstreetbets → ValueInvesting → stocks → +ETFs → +SecurityAnalysis</td></tr>
+<tr><td>TSLA</td><td>3 → 5</td><td>+SecurityAnalysis → wallstreetbets → +ETFs → stocks → ValueInvesting</td></tr>
+<tr><td>AMD</td><td>4 → 5</td><td>ETFs → +SecurityAnalysis → wallstreetbets → stocks → ValueInvesting</td></tr>
+<tr><td>QQQ</td><td>4 → 5</td><td>stocks → ValueInvesting → +SecurityAnalysis → ETFs → wallstreetbets</td></tr>
+</tbody></table></div></article>
+
+<article><h3><b>03</b>升温中的叙事</h3><small>统计关键词主题的占比增幅及常见同帖代码，不判断多空。</small>
+<div class="scroll"><table><thead><tr><th>主题</th><th>篇数</th><th>增加百分点</th><th>同帖代码</th></tr></thead>
+<tbody><tr><td>用电需求</td><td>0 → 21</td><td>+21.21</td><td>NVDA, AMD</td></tr>
+<tr><td>信用与流动性</td><td>10 → 15</td><td>+2.49</td><td>NVDA, SPY, TSLA</td></tr>
+<tr><td>AI 资本开支</td><td>11 → 15</td><td>+1.23</td><td>NVDA, SPY, TSLA</td></tr>
+</tbody></table></div></article>
+
+<article><h3><b>04</b>深度原帖候选</h3><small>至少 250 词且命中两类研究线索，每社区最多两篇，需自行核实。</small>
+<div class="scroll"><table><thead><tr><th>代码</th><th>社区</th><th>词数 / 评论</th><th>入选线索</th></tr></thead>
+<tbody><tr><td>SPY</td><td>SecurityAnalysis</td><td>530 / 24</td><td>财报 · 数字 · 风险</td></tr>
+<tr><td>NVDA</td><td>ValueInvesting</td><td>350 / 12</td><td>财报 · 估值 · 风险</td></tr>
+<tr><td>QQQ</td><td>ValueInvesting</td><td>575 / 27</td><td>财报 · 数字</td></tr>
+<tr><td>MSFT</td><td>ETFs</td><td>485 / 21</td><td>估值 · 风险</td></tr>
+<tr><td>AMD</td><td>wallstreetbets</td><td>440 / 18</td><td>财报 · 风险</td></tr>
+<tr><td>TSLA</td><td>stocks</td><td>395 / 15</td><td>估值 · 数字</td></tr>
+</tbody></table></div></article>
+
+</div>
+<div class="terminal">
+<section class="panel" id="marketPanel">
+<div class="row"><div><div id="title">NVDA · NVIDIA</div><small id="exchange">NASDAQ</small></div>
+<a id="full" href="https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA" target="_blank" rel="noopener">在 TradingView 打开 ↗</a></div>
+<div id="market"><div id="widget"></div><div id="message" role="status">请启用 JavaScript 或在 TradingView 打开图表。</div></div>
+<small>图表无法显示？ <button id="retry">重新加载</button> 或点击上方链接。</small>
+</section>
+<section class="panel">
+<div class="row"><strong>Reddit 热度</strong><span class="pill">模拟数据</span></div>
+<p>选择代码查看行情。条形长度表示模拟热度分数，与股价涨跌无关。</p>
+<div id="companies">
+
+<button class="company" data-symbol="NASDAQ:NVDA" data-name="NVIDIA" data-stories="27" data-subs="5" data-titles="9" aria-pressed="true">
+<strong>NVDA</strong><span class="meter"><i style="width:100.0%"></i></span><span>40</span></button>
+
+<button class="company" data-symbol="NASDAQ:TSLA" data-name="Tesla" data-stories="19" data-subs="5" data-titles="7" aria-pressed="false">
+<strong>TSLA</strong><span class="meter"><i style="width:75.0%"></i></span><span>30</span></button>
+
+<button class="company" data-symbol="NASDAQ:AMD" data-name="AMD" data-stories="13" data-subs="5" data-titles="5" aria-pressed="false">
+<strong>AMD</strong><span class="meter"><i style="width:55.0%"></i></span><span>22</span></button>
+
+<button class="company" data-symbol="NASDAQ:MSFT" data-name="Microsoft" data-stories="9" data-subs="5" data-titles="3" aria-pressed="false">
+<strong>MSFT</strong><span class="meter"><i style="width:40.0%"></i></span><span>16</span></button>
+
+<button class="company" data-symbol="AMEX:SPY" data-name="SPDR S&amp;P 500 ETF" data-stories="20" data-subs="5" data-titles="7" aria-pressed="false">
+<strong>SPY</strong><span class="meter"><i style="width:77.5%"></i></span><span>31</span></button>
+
+<button class="company" data-symbol="NASDAQ:QQQ" data-name="Invesco QQQ" data-stories="11" data-subs="5" data-titles="4" aria-pressed="false">
+<strong>QQQ</strong><span class="meter"><i style="width:47.5%"></i></span><span>19</span></button>
+
+</div>
+<div id="attention" aria-live="polite"><small class="sim" id="selection">模拟讨论</small>
+<div class="row"><div><b id="stories">—</b><small>去重帖</small></div><div><b id="subs">—</b><small>社区数</small></div><div><b id="titles">—</b><small>标题提及</small></div></div></div>
+<p>热度分 = 去重帖数 + 标题提及次数 + 额外社区数（最多加 4 分）。股票和基金分开排名。</p>
+</section></div>
+<article><div class="row"><h3>宏观主题</h3><span class="pill">模拟 Reddit 讨论</span></div>
+<small>模拟 5 个社区的两周讨论，第一周 79 帖，第二周 99 帖。每帖可涉及多个主题，提及也可能表示反对。</small>
+<div class="scroll"><table><thead><tr><th>主题</th><th>第一周</th><th>第二周</th><th>第二周同帖代码</th></tr></thead>
+<tbody><tr><td>AI 泡沫</td><td>23</td><td>28</td><td>NVDA(8) · SPY(5) · TSLA(5)</td></tr><tr><td>AI 资本开支</td><td>11</td><td>15</td><td>NVDA(4) · SPY(3) · TSLA(3)</td></tr><tr><td>利率与联储</td><td>12</td><td>13</td><td>NVDA(4) · SPY(3) · AMD(2)</td></tr><tr><td>通胀与能源</td><td>12</td><td>13</td><td>NVDA(4) · SPY(3) · AMD(2)</td></tr><tr><td>就业与衰退</td><td>12</td><td>14</td><td>NVDA(3) · SPY(3) · TSLA(3)</td></tr><tr><td>信用与流动性</td><td>10</td><td>15</td><td>NVDA(4) · SPY(3) · TSLA(3)</td></tr></tbody></table></div></article>
+<footer><a href="sandbox-zh.html">用模拟资产进行期权压力测试 ↗</a><a href="https://github.com/ariesmayol/reddit-investment-monitor">源代码与计算方法 ↗</a>仅供学习 · 不执行交易</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const choices=document.querySelectorAll('.company');
+let selected=choices[0], timer;
+function draw(button){
+  selected=button;
+  for(const item of choices)item.setAttribute('aria-pressed',String(item===button));
+  const {symbol,name}=button.dataset;
+  const [exchange,ticker]=symbol.split(':');
+  el('title').textContent=ticker+' · '+name;
+  el('exchange').textContent=exchange;
+  el('selection').textContent=ticker+' · 第二周模拟数据';
+  for(const key of ['stories','subs','titles'])el(key).textContent=button.dataset[key];
+  el('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol);
+  clearTimeout(timer);
+  const host=document.createElement('div');
+  host.className='tradingview-widget-container';
+  host.innerHTML='<div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>';
+  el('widget').replaceChildren(host);
+  el('message').textContent='正在加载 TradingView…';
+  function failed(){
+    if(!host.isConnected)return;
+    host.remove();
+    el('message').textContent='图表加载失败，请检查网络或在 TradingView 打开。';
+  }
+  const script=document.createElement('script');
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  // TradingView's alternate widget host is reachable on networks where the default fails.
+  script.setAttribute('override-host','https://s.tradingview.com');
+  script.async=true;
+  script.textContent=JSON.stringify({autosize:true,symbol,interval:'D',timezone:'America/New_York',
+    theme:document.documentElement.classList.contains('light')?'light':'dark',
+    style:'1',locale:'zh_CN',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,
+    save_image:false,withdateranges:true,support_host:'https://www.tradingview.com'});
+  script.onerror=failed;
+  script.onload=()=>{
+    if(!host.isConnected)return;
+    const frame=host.querySelector('iframe');
+    if(!frame)return failed();
+    frame.title=ticker+' 的 TradingView 行情图';
+    el('message').textContent='';
+    clearTimeout(timer);
+  };
+  timer=setTimeout(failed,15000);
+  host.append(script);
+}
+for(const button of choices)button.onclick=()=>draw(button);
+el('retry').onclick=()=>draw(selected);
+el('mode').onclick=()=>{
+  const light=document.documentElement.classList.toggle('light');
+  el('mode').textContent=light?'深色模式':'浅色模式';
+  draw(selected);
+};
+draw(selected);
+</script></body></html>

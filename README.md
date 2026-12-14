@@ -5,7 +5,7 @@
 
 Explore stock and ETF charts, compare simulated community activity, and stress-test cash-secured puts. The public market chart requires internet access. Python builds the offline sandbox and private snapshots without an LLM, database or web server.
 
-**[Open the interactive demo](https://ariesmayol.github.io/reddit-investment-monitor/)** · [Read the sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
+**[简体中文版](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · **[Open the interactive demo](https://ariesmayol.github.io/reddit-investment-monitor/)** · [Read the sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
 Select NVDA, TSLA, AMD, MSFT, SPY or QQQ to load a [TradingView market chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) directly in your browser.
 
@@ -83,7 +83,7 @@ Educational software only. The tool does not place orders. A high rank measures 
 
 ## Development
 
-Run `uv run --frozen python -m unittest discover -s tests`. After changing the renderer, regenerate the fixtures with `uv run --frozen python -m insights demo`, then copy `index.html` and `sandbox.html` from `build/demo/` to `docs/` and `report.md` to `docs/demo.md`. CI verifies all three.
+Run `uv run --frozen python -m unittest discover -s tests`. After changing the renderer, regenerate the fixtures with `uv run --frozen python -m insights demo`, then copy `index.html`, `zh.html`, `sandbox.html` and `sandbox-zh.html` from `build/demo/` to `docs/` and `report.md` to `docs/demo.md`. CI verifies all five files.
 
 [MIT license](LICENSE) for the software. Third-party data rights remain with their providers. This is an independent project with no affiliation with Reddit or any market data provider.
 

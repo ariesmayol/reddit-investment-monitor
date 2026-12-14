@@ -1,17 +1,16 @@
-{% set zh = not (demo is defined) %}
 {% set sample = demo|default(false) %}
-{% set watch = modules[0][3] if zh else panels[0][3] %}
-{% set tape = modules[2][3] if zh else panels[2][3] %}
+{% set watch = panels[0][3] %}
+{% set tape = panels[2][3] %}
 {% macro tr(en,cn) -%}{{cn if zh else en}}{%- endmacro %}
 {% include 'header.html' %}
-<div class="cluster"><span class="pill">{{tr(label|default('Private snapshot'),'私有快照 · 延迟行情')}}</span><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
-<div id="stats">{% if zh %}{{header}}{% else %}{{stamp}}　·　<strong>{{current}}</strong> posts this week　·　{{previous}} last week　·　{{subs}} communities{% if sample %}　·　All prices, posts and contracts are fictional.{% endif %}{% endif %}</div>
+<div class="cluster">{% if demo %}<a href="{{'zh.html' if zh else 'index.html'}}">{{tr('Dashboard','返回首页')}}</a>{% endif %}<span class="pill">{{t(label)}}</span><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% include 'language.html' %}<button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
+<div id="stats">{% if zh %}{{stamp[:10]}} · 近 7 天 {{current}} 帖 · 前 7 天 {{previous}} 帖 · {{subs}} 个社区{% if sample %} · 所有行情、帖子和合约均为模拟数据。{% endif %}{% else %}{{stamp}}　·　<strong>{{current}}</strong> posts this week　·　{{previous}} last week　·　{{subs}} communities{% if sample %}　·　All prices, posts and contracts are fictional.{% endif %}{% endif %}</div>
 {% include 'discovery.html' %}
-<div class="tape">{% for t,d,v,m in tape %}<div><small>{{t}}</small><br><strong>{{v}}</strong><span class="{{'down' if m.startswith('-') else 'up' if m.startswith('+') else 'muted'}}">{{m}}</span></div>{% endfor %}</div>
+<div class="tape">{% for series,d,v,m in tape %}<div><small>{{t(series)}}</small><br><strong>{{v}}</strong><span class="{{'down' if m.startswith('-') else 'up' if m.startswith('+') else 'muted'}}">{{m}}</span></div>{% endfor %}</div>
 <div class="terminal">
 <div class="panel"><div class="row"><div class="cluster"><span id="activeSymbol">—</span><span id="last"></span><span id="chg"></span></div>
 {% if not sample %}<a id="tv" hidden target="_blank" rel="noopener noreferrer">TradingView ↗</a>{% else %}<a href="https://www.tradingview.com/chart/" rel="noopener noreferrer" target="_blank">TradingView ↗</a>{% endif %}</div>
-<div class="row"><small id="asof"></small><div class="switch" id="periods"><button data-days="21">1M</button><button data-days="63" aria-pressed="true">3M</button><button data-days="126">6M</button></div></div>
+<div class="row"><small id="asof"></small><div class="switch" id="periods"><button data-days="21">{{tr('1M','1 月')}}</button><button data-days="63" aria-pressed="true">{{tr('3M','3 月')}}</button><button data-days="126">{{tr('6M','6 月')}}</button></div></div>
 <div class="row"><div class="switch" id="styles"><button data-kind="candle" aria-pressed="true">{{tr('Candles','日 K')}}</button><button data-kind="area">{{tr('Line','折线')}}</button></div>
 <button id="maBtn" aria-pressed="true">MA 20</button></div>
 <div id="readout"></div><div id="chartHost"></div>
@@ -19,7 +18,7 @@
 <details><summary>{{tr('Chart credits & license','图表版权与许可')}}</summary><pre>{{chart_notice}}
 {{chart_license}}</pre></details></div>
 <div class="panel" id="side"><div class="sidehead row"><strong>{{tr('Watchlist','动态观察')}}</strong><small>{{tr('Select a symbol','点击代码看图')}}</small></div>
-<div class="stock labels"><span>{{tr('Symbol','代码')}}</span><span>1M</span><span>{{tr('Stories','去重帖')}}</span><span>{{tr('5 days','5 日')}}</span></div>
+<div class="stock labels"><span>{{tr('Symbol','代码')}}</span><span>{{tr('1M','1 月')}}</span><span>{{tr('Stories','去重帖')}}</span><span>{{tr('5 days','5 日')}}</span></div>
 <div id="picker">{% for t,kind,score,stories,n,h,c in watch %}<button type="button" class="stock" data-code="{{t}}" data-score="{{score}}" data-subs="{{n}}"><span>{{t}}</span><svg viewBox="0 0 76 26" aria-hidden="true"></svg><span class="count">{{stories}}</span><span class="move">—</span></button>{% else %}<small>{{tr('No qualifying tickers','本期无入榜标的')}}</small>{% endfor %}</div>
 <div id="focus">{% for k,l in [('heat',tr('Heat score','热度分')),('breadth',tr('Communities','社区数')),('iv',tr('Est. put IV','估算 IV')),('rv',tr('Realized · 20D','20 日历史波动率'))] %}<div><small>{{l}}</small><b id="metric-{{k}}">—</b></div>{% endfor %}</div></div></div>
 <script>{{chart_library|safe}}</script>
@@ -50,14 +49,14 @@ function draw(){
  $('metric-breadth').textContent=selected?.dataset.subs||'—';
  for(const field of ['iv','rv'])$('metric-'+field).textContent=Number.isFinite(q?.[field])?(100*q[field]).toFixed(1)+'%':'—';
  $('activeSymbol').textContent=active||'—';$('last').textContent=q?.price?'$'+q.price.toFixed(2):'';
- $('chg').textContent=Number.isFinite(q?.change)?pct(q.change)+' · 5D':'';
+ $('chg').textContent=Number.isFinite(q?.change)?pct(q.change)+'{% if zh %} · 5 日{% else %} · 5D{% endif %}':'';
  $('chg').className=q?.change<0?'down':'up';
  $('asof').textContent=q?.close? q.close+' · USD · {{tr("Close","收盘")}}':'';
  if($('tv')&&active){$('tv').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(active);$('tv').hidden=false}
  $('readout').textContent='';
  if(!lib||bars.length<2){host.textContent='{{tr("No usable price history","暂无可用历史行情")}}';return}
  const up=css('up'),down=css('down'),grid=css('edge');
- chart=lib.createChart(host,{autoSize:true,layout:{background:{color:css('surface')},textColor:css('dim'),fontSize:11,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.26}},timeScale:{borderColor:grid,fixLeftEdge:true,fixRightEdge:true,minBarSpacing:1},handleScroll:{vertTouchDrag:false,mouseWheel:false},handleScale:{mouseWheel:false},crosshair:{mode:lib.CrosshairMode.Normal}});
+ chart=lib.createChart(host,{autoSize:true,localization:{locale:'{{"zh-CN" if zh else "en-US"}}'},layout:{background:{color:css('surface')},textColor:css('dim'),fontSize:11,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.26}},timeScale:{borderColor:grid,fixLeftEdge:true,fixRightEdge:true,minBarSpacing:1},handleScroll:{vertTouchDrag:false,mouseWheel:false},handleScale:{mouseWheel:false},crosshair:{mode:lib.CrosshairMode.Normal}});
  const s=kind==='candle'?chart.addSeries(lib.CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false}):chart.addSeries(lib.AreaSeries,{lineColor:up,topColor:up+'50',bottomColor:up+'00',lineWidth:2});
  s.setData(kind==='candle'?bars:bars.map(b=>({time:b.time,value:b.close})));
  const v=chart.addSeries(lib.HistogramSeries,{priceScaleId:'volume',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
@@ -66,7 +65,7 @@ function draw(){
  if(showMA){
  const ma=chart.addSeries(lib.LineSeries,{color:css('amber'),lineWidth:2,lastValueVisible:false,priceLineVisible:false});
  ma.setData(bars.slice(19).map((b,i)=>({time:b.time,value:bars.slice(i,i+20).reduce((sum,x)=>sum+x.close,0)/20})))}
- function read(b){$('readout').textContent=b.time+'   O '+b.open.toFixed(2)+'   H '+b.high.toFixed(2)+'   L '+b.low.toFixed(2)+'   C '+b.close.toFixed(2)+'   Vol '+b.volume.toLocaleString('en-US')}
+ function read(b){$('readout').textContent=b.time+'{% if zh %}   开 {% else %}   O {% endif %}'+b.open.toFixed(2)+'{% if zh %}   高 {% else %}   H {% endif %}'+b.high.toFixed(2)+'{% if zh %}   低 {% else %}   L {% endif %}'+b.low.toFixed(2)+'{% if zh %}   收 {% else %}   C {% endif %}'+b.close.toFixed(2)+'{% if zh %}   成交量 {% else %}   Vol {% endif %}'+b.volume.toLocaleString('en-US')}
  read(bars.at(-1));chart.subscribeCrosshairMove(p=>read(bars[p.logical]||bars.at(-1)));
  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-days)-.5,to:bars.length-.5})
 }

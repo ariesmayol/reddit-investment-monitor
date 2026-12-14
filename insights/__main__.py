@@ -19,6 +19,7 @@ def main():
         output = Path("build/demo")
         (output / "index.html").replace(output / "sandbox.html")
         (output / "index.html").write_text(public_page(), encoding="utf-8")
+        (output / "zh.html").write_text(public_page(zh=True), encoding="utf-8")
         print("Open build/demo/index.html or build/demo/sandbox.html for the offline demo")
         return
     os.umask(0o077)

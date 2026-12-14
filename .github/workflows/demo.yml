@@ -19,4 +19,6 @@ jobs:
       - run: |
           cmp build/demo/index.html docs/index.html
           cmp build/demo/sandbox.html docs/sandbox.html
+          cmp build/demo/zh.html docs/zh.html
+          cmp build/demo/sandbox-zh.html docs/sandbox-zh.html
           cmp build/demo/report.md docs/demo.md

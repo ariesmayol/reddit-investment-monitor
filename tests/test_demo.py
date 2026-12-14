@@ -46,3 +46,25 @@ class OfflineDemo(TestCase):
         self.assertFalse(soup.select(".discover a"))
         for private_or_fictional in ("ZETAQ", "2030", "reddit.com/", "yahoo.com", '"bars":', '"strike":'):
             self.assertNotIn(private_or_fictional, html)
+
+    def test_chinese_pages(self):
+        from insights.digest import public_page
+
+        page = BeautifulSoup(public_page(zh=True), "html.parser")
+        self.assertEqual(page.html["lang"], "zh-CN")
+        self.assertEqual(page.select_one("#language")["href"], "index.html")
+        self.assertIn("模拟数据", page.get_text())
+        self.assertEqual(len(page.select(".discover article")), 4)
+        self.assertIn("异常热度", page.get_text())
+        self.assertIn("AI 泡沫", page.get_text())
+        self.assertIsNotNone(page.select_one('a[href="sandbox-zh.html"]'))
+        self.assertNotIn("reddit.com/comments", str(page))
+        with TemporaryDirectory() as d:
+            folder = Path(d)
+            render(fixture(), folder, True)
+            sandbox = BeautifulSoup((folder / "sandbox-zh.html").read_text(), "html.parser")
+            self.assertEqual(sandbox.select_one("#language")["href"], "sandbox.html")
+            self.assertEqual(len(sandbox.select("#lots tr")), 6)
+            self.assertIn("压力测试计算器", sandbox.get_text())
+            self.assertIn("盈亏平衡价", sandbox.get_text())
+            self.assertIn("折线", sandbox.get_text())

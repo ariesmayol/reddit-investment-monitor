@@ -1,0 +1,15 @@
+<a class="pill" id="language" lang="{{'en' if zh else 'zh-CN'}}" href="{{alternate}}" hreflang="{{'en' if zh else 'zh-CN'}}">{{'English' if zh else '简体中文'}}</a>
+<script>
+(() => {
+  const toggle=document.getElementById('language');
+  const key='reddit-monitor-language';
+  toggle.addEventListener('click',()=>{
+    try {localStorage.setItem(key,toggle.lang)} catch {}
+  });
+  try {
+    if(location.pathname.endsWith('/') && localStorage.getItem(key)==='zh-CN'){
+      location.replace('zh.html'+location.search+location.hash);
+    }
+  } catch {}
+})();
+</script>

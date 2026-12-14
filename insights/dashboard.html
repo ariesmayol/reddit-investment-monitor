@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="{{'zh-CN' if zh else 'en'}}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Reddit Investment Monitor · {{label}}</title>
+<title>{% if zh %}Reddit 投资观察{% else %}Reddit Investment Monitor{% endif %} · {{t(label)}}</title>
 </head><body><main>
 {% include 'terminal.html' %}
-<nav><a href="#p1">Watchlist</a><a href="#p2">Macro</a><a href="#p5">Price</a><a href="#p6">Volatility</a><a href="#p7">Stress test</a><a href="#p8">Fundamentals</a><a href="#p10">All symbols</a></nav>
+<nav><a href="#p1">{{t('Watchlist')}}</a><a href="#p2">{{t('Macro')}}</a><a href="#p5">{{t('Price')}}</a><a href="#p6">{{t('Volatility')}}</a><a href="#p7">{{t('Stress test')}}</a><a href="#p8">{{t('Fundamentals')}}</a><a href="#p10">{{t('All symbols')}}</a></nav>
 {% for name,description,columns,data in panels %}
 <article id="p{{loop.index}}">
-<div class="heading"><h2>{{name}}</h2>{% if loop.first %}<input type="search" aria-label="Filter symbols" id="filter" placeholder="Filter symbols">{% endif %}</div>
-<small>{{description}}</small>
+<div class="heading"><h2>{{t(name)}}</h2>{% if loop.first %}<input type="search" aria-label="{% if zh %}筛选股票代码{% else %}Filter symbols{% endif %}" id="filter" placeholder="{% if zh %}筛选股票代码{% else %}Filter symbols{% endif %}">{% endif %}</div>
+<small>{{t(description)}}</small>
 <div class="scroll"><table>
-<thead><tr>{% for h in columns %}<th>{{h}}</th>{% endfor %}</tr></thead>
+<thead><tr>{% for h in columns %}<th>{{t(h)}}</th>{% endfor %}</tr></thead>
 <tbody>{% for row in data %}<tr {% if columns[0]=='Ticker' %}data-symbol="{{row[0]}}"{% endif %}>
-{% for cell in row %}<td>{% if name=='Watchlist' and loop.index==3 %}<span class="bar"><i style="width:{{100*cell/(data|map(attribute=2)|max)}}%"></i></span>{% endif %}{{cell}}</td>{% endfor %}</tr>
-{% else %}<tr><td colspan="{{columns|length}}">No qualifying observations</td></tr>{% endfor %}</tbody>
+{% for cell in row %}<td>{% if name=='Watchlist' and loop.index==3 %}<span class="bar"><i style="width:{{100*cell/(data|map(attribute=2)|max)}}%"></i></span>{% endif %}{{t(cell)}}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{columns|length}}">{% if zh %}暂无符合条件的样本{% else %}No qualifying observations{% endif %}</td></tr>{% endfor %}</tbody>
 </table></div></article>
 {% if name=='Assignment scenario' and quotes %}{% include 'assignment.html' %}{% endif %}
 {% endfor %}
-<footer>For research only. Discussion volume cannot establish investment quality. Missing quotes appear as dashes. {% if demo %}<a href="https://github.com/ariesmayol/reddit-investment-monitor">View the source and methodology</a>{% endif %}</footer>
+<footer>{% if zh %}仅供研究。讨论量无法证明投资价值，行情缺失时显示横线。{% else %}For research only. Discussion volume cannot establish investment quality. Missing quotes appear as dashes.{% endif %} {% if demo %}<a href="https://github.com/ariesmayol/reddit-investment-monitor">{% if zh %}查看源代码和计算方法{% else %}View the source and methodology{% endif %}</a>{% endif %}</footer>
 </main>
 <script>
 document.getElementById('filter').oninput=function(){

@@ -1,4 +1,5 @@
 from .discovery import discovery
+from .locale_zh import translate
 import csv
 from collections import Counter
 from pathlib import Path
@@ -99,7 +100,7 @@ def render(payload, output, demo):
         autoescape=True,
         undefined=StrictUndefined,
     )
-    html = env.get_template("dashboard.html").render(
+    context = dict(
         chart_library=env.loader.get_source(env, "vendor/chart.js")[0],
         chart_notice=env.loader.get_source(env, "vendor/NOTICE")[0],
         chart_license=env.loader.get_source(env, "vendor/LICENSE")[0],
@@ -113,10 +114,17 @@ def render(payload, output, demo):
         label=label,
         demo=demo,
     )
-    (output / "index.html").write_text(html, encoding="utf-8")
+    for zh in (False, True):
+        context["signals"] = discovery(recent, prior, scope, zh=True, demo=demo) if zh else signals
+        alternate = ("sandbox.html" if demo else "index.html") if zh else ("sandbox-zh.html" if demo else "zh.html")
+        html = env.get_template("dashboard.html").render(
+            **context, zh=zh, alternate=alternate, t=translate if zh else str
+        )
+        filename = ("sandbox-zh.html" if demo else "zh.html") if zh else "index.html"
+        (output / filename).write_text(html, encoding="utf-8")
 
 
-def public_page():
+def public_page(zh=False):
     """Public data boundary: only synthetic discussion rows and a fixed symbol list."""
     from .demo import discussions
 
@@ -137,7 +145,8 @@ def public_page():
         undefined=StrictUndefined,
     )
     return env.get_template("public.html").render(
-        signals=discovery(recent, prior, dict.fromkeys(subs, True), demo=True),
-        zh=False, demo=True, symbols=symbols, watch=watch[3], themes=macro[3],
+        signals=discovery(recent, prior, dict.fromkeys(subs, True), zh=zh, demo=True),
+        alternate="index.html" if zh else "zh.html", t=translate if zh else str,
+        zh=zh, demo=True, symbols=symbols, watch=watch[3], themes=macro[3],
         current=len(recent), previous=len(prior), subs=len(subs),
     )

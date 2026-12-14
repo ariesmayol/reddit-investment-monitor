@@ -8,7 +8,6 @@
 
 
 
-
 <style>
 :root{--bg:#091018;--surface:#101b27;--edge:#233242;--ink:#ecf3fa;--dim:#9badc1;--up:#49dfb3;--down:#ff8391;--amber:#ffca75;--tint:#173337;--hover:#192a39;color-scheme:dark}
 :root.light{--bg:#eff3f6;--surface:#fff;--edge:#dce4eb;--ink:#132739;--dim:#50647a;--up:#00765d;--down:#c03952;--amber:#a05a00;--tint:#ddf5ed;--hover:#f3f7fa;color-scheme:light}
@@ -53,7 +52,21 @@ details{margin-top:10px;color:var(--dim);font-size:12px}summary{cursor:pointer}p
 @media(max-width:620px){main{padding:0 12px 24px}.panel,article{padding:13px}#chartHost{height:255px}#focus{grid-template-columns:repeat(4,1fr)}#focus small{font-size:10px}#picker{display:flex;overflow:auto}.stock{min-width:144px;display:flex;flex-wrap:wrap;justify-content:space-between;background:var(--bg)}.stock svg{display:none}.stock .count{width:100%;text-align:left}td,th{padding:9px}.heading input{width:100%}.tape strong{font-size:15px}#readout{font-size:11px}header{padding:14px 0}.switch button{padding:5px 7px}}
 </style>
 <header><div class="cluster"><div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#082028" stroke-width="2.4"><path d="M3 16L9 10L13 14L21 5M15 5H21V11M3 20H21"/></svg></div><h1>Reddit Investment Monitor</h1></div>
-<div class="cluster"><span class="pill">Synthetic demo</span><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button id="mode" type="button">Light mode</button></div></header>
+<div class="cluster"><a href="index.html">Dashboard</a><span class="pill">Synthetic demo</span><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="pill" id="language" lang="zh-CN" href="sandbox-zh.html" hreflang="zh-CN">简体中文</a>
+<script>
+(() => {
+  const toggle=document.getElementById('language');
+  const key='reddit-monitor-language';
+  toggle.addEventListener('click',()=>{
+    try {localStorage.setItem(key,toggle.lang)} catch {}
+  });
+  try {
+    if(location.pathname.endsWith('/') && localStorage.getItem(key)==='zh-CN'){
+      location.replace('zh.html'+location.search+location.hash);
+    }
+  } catch {}
+})();
+</script><button id="mode" type="button">Light mode</button></div></header>
 <div id="stats">2030-01-31 · simulated　·　<strong>99</strong> posts this week　·　79 last week　·　5 communities　·　All prices, posts and contracts are fictional.</div>
 <style>
 .discover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 24px}
@@ -369,7 +382,7 @@ function draw(){
  $('readout').textContent='';
  if(!lib||bars.length<2){host.textContent='No usable price history';return}
  const up=css('up'),down=css('down'),grid=css('edge');
- chart=lib.createChart(host,{autoSize:true,layout:{background:{color:css('surface')},textColor:css('dim'),fontSize:11,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.26}},timeScale:{borderColor:grid,fixLeftEdge:true,fixRightEdge:true,minBarSpacing:1},handleScroll:{vertTouchDrag:false,mouseWheel:false},handleScale:{mouseWheel:false},crosshair:{mode:lib.CrosshairMode.Normal}});
+ chart=lib.createChart(host,{autoSize:true,localization:{locale:'en-US'},layout:{background:{color:css('surface')},textColor:css('dim'),fontSize:11,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.26}},timeScale:{borderColor:grid,fixLeftEdge:true,fixRightEdge:true,minBarSpacing:1},handleScroll:{vertTouchDrag:false,mouseWheel:false},handleScale:{mouseWheel:false},crosshair:{mode:lib.CrosshairMode.Normal}});
  const s=kind==='candle'?chart.addSeries(lib.CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false}):chart.addSeries(lib.AreaSeries,{lineColor:up,topColor:up+'50',bottomColor:up+'00',lineWidth:2});
  s.setData(kind==='candle'?bars:bars.map(b=>({time:b.time,value:b.close})));
  const v=chart.addSeries(lib.HistogramSeries,{priceScaleId:'volume',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});

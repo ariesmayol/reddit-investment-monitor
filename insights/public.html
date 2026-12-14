@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="{{'zh-CN' if zh else 'en'}}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Reddit Investment Monitor · Market charts &amp; simulated discussion</title>
+<title>{% if zh %}Reddit 投资观察 · 市场行情与模拟讨论{% else %}Reddit Investment Monitor · Market charts &amp; simulated discussion{% endif %}</title>
 </head><body><main>
 {% include 'header.html' %}
-<div class="cluster"><a href="sandbox.html">Offline sandbox ↗</a><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button id="mode">Light mode</button></div></header>
+<div class="cluster"><a href="{{'sandbox-zh.html' if zh else 'sandbox.html'}}">{% if zh %}离线模拟 ↗{% else %}Offline sandbox ↗{% endif %}</a><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% include 'language.html' %}<button id="mode">{% if zh %}浅色模式{% else %}Light mode{% endif %}</button></div></header>
 <style>
 #market{height:460px;margin-top:14px;position:relative}
 #widget,.tradingview-widget-container{height:100%;width:100%}
@@ -28,38 +28,38 @@ footer{display:flex;gap:16px;flex-wrap:wrap}
 @media(max-width:900px){ #companies{grid-template-columns:repeat(3,1fr)}.company{grid-template-columns:1fr auto}.meter{grid-row:2;grid-column:1/-1}}
 @media(max-width:580px){ #market{height:370px}#marketPanel{padding:10px}.company{padding:8px;gap:4px}.company strong{font-size:13px}}
 </style>
-<div class="row" id="summary"><span><b class="up">Market data</b> from TradingView · May be delayed</span>
-<span class="sim">All Reddit activity is simulated · Fixed example</span></div>
+<div class="row" id="summary"><span><b class="up">{% if zh %}市场行情{% else %}Market data{% endif %}</b> {% if zh %}由 TradingView 提供 · 可能延迟{% else %}from TradingView · May be delayed{% endif %}</span>
+<span class="sim">{% if zh %}Reddit 讨论均为模拟数据 · 固定示例{% else %}All Reddit activity is simulated · Fixed example{% endif %}</span></div>
 <details style="margin:0;font-size:13px">
-<summary>Why do we use simulated Reddit data?</summary>
-<p style="margin-top:6px;max-width:85ch">Fixed examples let anyone explore how the scores and themes are calculated without a Reddit API key or the need to republish anyone’s posts. They also make the results easy to reproduce. Only the TradingView chart uses real market data, which may be delayed. The scores and themes don’t reflect current Reddit sentiment.</p>
+<summary>{% if zh %}为什么使用模拟 Reddit 数据？{% else %}Why do we use simulated Reddit data?{% endif %}</summary>
+<p style="margin-top:6px;max-width:85ch">{% if zh %}使用固定样本，无需 Reddit API 密钥就能了解热度和主题的计算方式，方便复现结果，也能避免转载用户原帖。只有 TradingView 图表使用真实行情，数据可能延迟。热度分数和主题变化均不反映当前社区情绪。{% else %}Fixed examples let anyone explore how the scores and themes are calculated without a Reddit API key or the need to republish anyone’s posts. They also make the results easy to reproduce. Only the TradingView chart uses real market data, which may be delayed. The scores and themes don’t reflect current Reddit sentiment.{% endif %}</p>
 </details>
 {% include 'discovery.html' %}
 <div class="terminal">
 <section class="panel" id="marketPanel">
 <div class="row"><div><div id="title">NVDA · NVIDIA</div><small id="exchange">NASDAQ</small></div>
-<a id="full" href="https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA" target="_blank" rel="noopener">Open on TradingView ↗</a></div>
-<div id="market"><div id="widget"></div><div id="message" role="status">Enable JavaScript or open the chart on TradingView.</div></div>
-<small>Chart unavailable? <button id="retry">Reload chart</button> or use the link above.</small>
+<a id="full" href="https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA" target="_blank" rel="noopener">{% if zh %}在 TradingView 打开 ↗{% else %}Open on TradingView ↗{% endif %}</a></div>
+<div id="market"><div id="widget"></div><div id="message" role="status">{% if zh %}请启用 JavaScript 或在 TradingView 打开图表。{% else %}Enable JavaScript or open the chart on TradingView.{% endif %}</div></div>
+<small>{% if zh %}图表无法显示？{% else %}Chart unavailable?{% endif %} <button id="retry">{% if zh %}重新加载{% else %}Reload chart{% endif %}</button> {% if zh %}或点击上方链接。{% else %}or use the link above.{% endif %}</small>
 </section>
 <section class="panel">
-<div class="row"><strong>Reddit attention</strong><span class="pill">Simulated</span></div>
-<p>Select a symbol to view its market chart. Bars show fictional heat scores, not price changes.</p>
+<div class="row"><strong>{% if zh %}Reddit 热度{% else %}Reddit attention{% endif %}</strong><span class="pill">{{'模拟数据' if zh else 'Simulated'}}</span></div>
+<p>{% if zh %}选择代码查看行情。条形长度表示模拟热度分数，与股价涨跌无关。{% else %}Select a symbol to view its market chart. Bars show fictional heat scores, not price changes.{% endif %}</p>
 <div id="companies">
 {% for t,kind,score,stories,n,h,c in watch %}
 <button class="company" data-symbol="{{symbols[t][0]}}:{{t}}" data-name="{{symbols[t][1]}}" data-stories="{{stories}}" data-subs="{{n}}" data-titles="{{h}}" aria-pressed="{{'true' if loop.first else 'false'}}">
 <strong>{{t}}</strong><span class="meter"><i style="width:{{100*score/(watch|map(attribute=2)|max)}}%"></i></span><span>{{score}}</span></button>
 {% endfor %}
 </div>
-<div id="attention" aria-live="polite"><small class="sim" id="selection">Simulated activity</small>
-<div class="row">{% for key,caption in [('stories','Stories'),('subs','Communities'),('titles','Headlines')] %}<div><b id="{{key}}">—</b><small>{{caption}}</small></div>{% endfor %}</div></div>
-<p>Score = distinct stories + headline mentions + up to four additional communities. Equities and funds are ranked separately.</p>
+<div id="attention" aria-live="polite"><small class="sim" id="selection">{% if zh %}模拟讨论{% else %}Simulated activity{% endif %}</small>
+<div class="row">{% for key,caption in [('stories','Stories'),('subs','Communities'),('titles','Titles')] %}<div><b id="{{key}}">—</b><small>{{t(caption)}}</small></div>{% endfor %}</div></div>
+<p>{% if zh %}热度分 = 去重帖数 + 标题提及次数 + 额外社区数（最多加 4 分）。股票和基金分开排名。{% else %}Score = distinct stories + headline mentions + up to four additional communities. Equities and funds are ranked separately.{% endif %}</p>
 </section></div>
-<article><div class="row"><h3>Macro themes</h3><span class="pill">Simulated Reddit activity</span></div>
-<small>Two fictional weeks across {{subs}} communities · {{previous}} posts in week 1 and {{current}} in week 2. Mentions can overlap and include disagreement.</small>
-<div class="scroll"><table><thead><tr><th>Theme</th><th>Week 1</th><th>Week 2</th><th>Co-mentions in week 2</th></tr></thead>
-<tbody>{% for topic,old,new,unique,related in themes %}<tr><td>{{topic}}</td><td>{{old}}</td><td>{{new}}</td><td>{{related}}</td></tr>{% endfor %}</tbody></table></div></article>
-<footer><a href="sandbox.html">Try the options stress test with fictional assets ↗</a><a href="https://github.com/ariesmayol/reddit-investment-monitor">Source &amp; methodology ↗</a>Educational demo · No order execution</footer>
+<article><div class="row"><h3>{% if zh %}宏观主题{% else %}Macro themes{% endif %}</h3><span class="pill">{% if zh %}模拟 Reddit 讨论{% else %}Simulated Reddit activity{% endif %}</span></div>
+<small>{% if zh %}模拟 {{subs}} 个社区的两周讨论，第一周 {{previous}} 帖，第二周 {{current}} 帖。每帖可涉及多个主题，提及也可能表示反对。{% else %}Two fictional weeks across {{subs}} communities · {{previous}} posts in week 1 and {{current}} in week 2. Mentions can overlap and include disagreement.{% endif %}</small>
+<div class="scroll"><table><thead><tr><th>{{'主题' if zh else 'Theme'}}</th><th>{% if zh %}第一周{% else %}Week 1{% endif %}</th><th>{% if zh %}第二周{% else %}Week 2{% endif %}</th><th>{% if zh %}第二周同帖代码{% else %}Co-mentions in week 2{% endif %}</th></tr></thead>
+<tbody>{% for topic,old,new,unique,related in themes %}<tr><td>{{t(topic)}}</td><td>{{old}}</td><td>{{new}}</td><td>{{related}}</td></tr>{% endfor %}</tbody></table></div></article>
+<footer><a href="{{'sandbox-zh.html' if zh else 'sandbox.html'}}">{% if zh %}用模拟资产进行期权压力测试 ↗{% else %}Try the options stress test with fictional assets ↗{% endif %}</a><a href="https://github.com/ariesmayol/reddit-investment-monitor">{% if zh %}源代码与计算方法 ↗{% else %}Source &amp; methodology ↗{% endif %}</a>{% if zh %}仅供学习 · 不执行交易{% else %}Educational demo · No order execution{% endif %}</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
@@ -72,7 +72,7 @@ function draw(button){
   const [exchange,ticker]=symbol.split(':');
   el('title').textContent=ticker+' · '+name;
   el('exchange').textContent=exchange;
-  el('selection').textContent=ticker+' · Simulated week 2';
+  el('selection').textContent=ticker+' · {% if zh %}第二周模拟数据{% else %}Simulated week 2{% endif %}';
   for(const key of ['stories','subs','titles'])el(key).textContent=button.dataset[key];
   el('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol);
   clearTimeout(timer);
@@ -80,11 +80,11 @@ function draw(button){
   host.className='tradingview-widget-container';
   host.innerHTML='<div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>';
   el('widget').replaceChildren(host);
-  el('message').textContent='Loading TradingView…';
+  el('message').textContent='{% if zh %}正在加载 TradingView…{% else %}Loading TradingView…{% endif %}';
   function failed(){
     if(!host.isConnected)return;
     host.remove();
-    el('message').textContent='Chart unavailable. Check your connection or open TradingView.';
+    el('message').textContent='{% if zh %}图表加载失败，请检查网络或在 TradingView 打开。{% else %}Chart unavailable. Check your connection or open TradingView.{% endif %}';
   }
   const script=document.createElement('script');
   script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
@@ -93,14 +93,14 @@ function draw(button){
   script.async=true;
   script.textContent=JSON.stringify({autosize:true,symbol,interval:'D',timezone:'America/New_York',
     theme:document.documentElement.classList.contains('light')?'light':'dark',
-    style:'1',locale:'en',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,
+    style:'1',locale:'{{"zh_CN" if zh else "en"}}',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,
     save_image:false,withdateranges:true,support_host:'https://www.tradingview.com'});
   script.onerror=failed;
   script.onload=()=>{
     if(!host.isConnected)return;
     const frame=host.querySelector('iframe');
     if(!frame)return failed();
-    frame.title=ticker+' market chart from TradingView';
+    frame.title=ticker+'{% if zh %} 的 TradingView 行情图{% else %} market chart from TradingView{% endif %}';
     el('message').textContent='';
     clearTimeout(timer);
   };
@@ -111,7 +111,7 @@ for(const button of choices)button.onclick=()=>draw(button);
 el('retry').onclick=()=>draw(selected);
 el('mode').onclick=()=>{
   const light=document.documentElement.classList.toggle('light');
-  el('mode').textContent=light?'Dark mode':'Light mode';
+  el('mode').textContent=light?'{% if zh %}深色模式{% else %}Dark mode{% endif %}':'{% if zh %}浅色模式{% else %}Light mode{% endif %}';
   draw(selected);
 };
 draw(selected);
