@@ -6,7 +6,9 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![License MIT](https://img.shields.io/badge/license-MIT-08776b)](LICENSE)
 
-Find tickers gaining attention on Reddit, see which communities picked them up, and choose original posts worth reading. Python compares two consecutive seven-day windows and builds static reports. No LLM, database or web server is required.
+Find tickers gaining attention on Reddit, see which communities picked them up, and choose original posts worth reading. Python compares two consecutive seven-day windows and builds static reports. The core analysis runs without an LLM, database or web server.
+
+Private runs can also generate an [optional LLM brief](#optional-llm-brief) from aggregate data. It summarizes weekly changes, highlights rising themes and suggests questions to investigate. This feature is off by default and supports local models or a cloud API.
 
 **[Open the dashboard](https://ariesmayol.github.io/reddit-investment-monitor/)** · [中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html) · [Offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) · [Sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 

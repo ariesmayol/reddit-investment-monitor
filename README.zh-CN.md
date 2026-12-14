@@ -6,7 +6,9 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-08776b)](LICENSE)
 
-哪些股票最近突然被频繁提及？讨论最早出现在哪些社区？哪些长帖值得点开细读？这个项目用 Python 对比相邻两个 7 天窗口，生成可直接打开的静态看板和报告。无需大语言模型、数据库或 Web 服务器。
+哪些股票最近突然被频繁提及？讨论最早出现在哪些社区？哪些长帖值得点开细读？这个项目用 Python 对比相邻两个 7 天窗口，生成可直接打开的静态看板和报告。核心分析无需大语言模型、数据库或 Web 服务器。
+
+私有版可选启用[大模型简报](#大模型设置)，根据汇总数据概括本周变化、归纳升温主题并提出值得核查的问题。该功能默认关闭，支持本地模型和云端 API。
 
 **[打开中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · [英文示例报告](docs/demo.md) · [创建私有副本](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
