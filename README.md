@@ -7,7 +7,14 @@ Explore stock and ETF charts, compare simulated community activity, and stress-t
 
 **[Open the interactive demo](https://ariesmayol.github.io/reddit-investment-monitor/)** · [Read the sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
-The public dashboard pairs [TradingView market charts](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) with **simulated Reddit activity**. Select NVDA, TSLA, AMD, MSFT, SPY or QQQ to change charts. Quotes may be delayed. The fixed scores and themes do not describe current Reddit activity. Opening the page loads TradingView resources directly in your browser. No market feed or Reddit data is copied into the public site.
+Select NVDA, TSLA, AMD, MSFT, SPY or QQQ to load a [TradingView market chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) directly in your browser.
+
+> [!NOTE]
+> **Why do we use simulated Reddit data?**
+>
+> Fixed examples let anyone explore how the scores and themes are calculated without a Reddit API key or the need to republish anyone’s posts. They also make the results easy to reproduce. Only the TradingView chart uses real market data, which may be delayed. The scores and themes don’t reflect current Reddit sentiment.
+>
+> In the offline sandbox, prices and options contracts are fictional too.
 
 ## Run the demo
 
