@@ -6,9 +6,13 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![License MIT](https://img.shields.io/badge/license-MIT-08776b)](LICENSE)
 
-Find tickers gaining attention on Reddit, see which communities picked them up, and choose original posts worth reading. Python compares two consecutive seven-day windows and builds static reports. The core analysis runs without an LLM, database or web server.
+Reddit Investment Monitor helps investors decide which stocks and themes to follow up on this week and which Reddit posts to read first.
 
-Private runs can also generate an [optional LLM brief](#optional-llm-brief) from aggregate data. It summarizes weekly changes, highlights rising themes and suggests questions to investigate. This feature is off by default and supports local models or a cloud API.
+Seeing the same story in several subreddits can make a stock look suddenly popular. Even a genuine rise in mentions might just reflect a busier week across the forums you follow. The dashboard groups duplicate posts it can identify, then compares the last seven days with the previous seven. You can see whether the stock gained a larger share of the discussion and which communities started mentioning it.
+
+To find out what people disagree about, look at the themes associated with the ticker and the shortlist of longer posts. The private dashboard flags references to filings, valuation and risk, then links to the original posts so you can check the arguments yourself. Mention counts alone can't tell you whether readers are bullish or bearish.
+
+Python generates static dashboards and reports without requiring an LLM, database or web server. Private runs can generate an [optional LLM brief](#optional-llm-brief) from aggregate data to summarize weekly changes, identify rising themes and suggest questions to investigate. This feature is off by default and supports local models or a cloud API.
 
 **[Open the dashboard](https://ariesmayol.github.io/reddit-investment-monitor/)** · [中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html) · [Offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) · [Sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
@@ -27,7 +31,9 @@ Private runs can also generate an [optional LLM brief](#optional-llm-brief) from
 
 ## Quick start
 
-For a first look, open the [public dashboard](https://ariesmayol.github.io/reddit-investment-monitor/). In the simulated example, NVDA appears in 16 of 79 stories in week one and 27 of 99 in week two. Its share rises from 20.25% to 27.27%, a gain of **7.02 percentage points**. The adjacent community table shows where it appeared.
+For a first look, open the [public dashboard](https://ariesmayol.github.io/reddit-investment-monitor/). In the simulated example, NVDA appears in 16 of 79 stories in week one and 27 of 99 in week two. Its share rises from 20.25% to 27.27%, a gain of **7.02 percentage points**. Over the same period, the number of communities mentioning NVDA rises from two to five.
+
+Suppose you want to check the assumptions behind an NVDA valuation. The research shortlist points to a simulated 350-word post in r/ValueInvesting that mentions filings, valuation and risk. In a private run, click the ticker in that row to read the original post.
 
 To build both language versions locally, use Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 

@@ -6,9 +6,13 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-08776b)](LICENSE)
 
-哪些股票最近突然被频繁提及？讨论最早出现在哪些社区？哪些长帖值得点开细读？这个项目用 Python 对比相邻两个 7 天窗口，生成可直接打开的静态看板和报告。核心分析无需大语言模型、数据库或 Web 服务器。
+Reddit 投资观察帮你从多个投资社区的帖子里挑出本周值得跟进的股票和话题，决定先读哪几篇原帖。
 
-私有版可选启用[大模型简报](#大模型设置)，根据汇总数据概括本周变化、归纳升温主题并提出值得核查的问题。该功能默认关闭，支持本地模型和云端 API。
+同一条消息在几个社区反复出现，很容易让人觉得某只股票突然火了。即使提到它的帖子确实多了，也可能只是这周整个社区发帖更多。看板会先合并能识别的重复帖子，再对比最近 7 天和此前 7 天，看看这只股票在全部讨论中所占的比例有没有上升，哪些社区开始提到它。
+
+如果你想弄清大家在争论什么，可以从相关主题和长帖清单入手。私有看板会标出哪些帖子提到了财报、估值或风险，点开链接就能回到 Reddit 核查作者的论据。讨论量上升本身无法说明大家看多还是看空。
+
+Python 生成的静态看板和报告可以直接打开。核心分析无需大语言模型、数据库或 Web 服务器。私有版可选启用[大模型简报](#大模型设置)，根据汇总数据概括本周变化、归纳升温主题并提出核查问题。该功能默认关闭，支持本地模型和云端 API。
 
 **[打开中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · [英文示例报告](docs/demo.md) · [创建私有副本](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
@@ -27,7 +31,9 @@
 
 ## 快速开始
 
-可以先打开[中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)。以模拟数据中的 NVDA 为例，第一周 79 篇去重帖中有 16 篇提及它，第二周 99 篇中有 27 篇提及。讨论占比从 20.25% 升至 27.27%，增加 **7.02 个百分点**。再看「跨社区扩散」，就能找到本周新增讨论的社区。
+可以先打开[中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)。以模拟数据中的 NVDA 为例，第一周 79 篇去重帖中有 16 篇提及它，第二周 99 篇中有 27 篇提及。讨论占比从 20.25% 升至 27.27%，增加 **7.02 个百分点**。同期，提及 NVDA 的社区从 2 个增至 5 个。
+
+如果你想了解这些讨论里有哪些估值依据，可以先看「深度原帖候选」。示例中，r/ValueInvesting 有一篇 350 词的模拟长帖，同时提到了财报、估值和风险。在私有看板中，点击入选帖的股票代码就能阅读原文。
 
 如需在本地生成中英文版本，安装 Python 3.11 或更高版本及 [uv](https://docs.astral.sh/uv/)，然后运行以下命令。
 
