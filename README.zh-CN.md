@@ -1,0 +1,128 @@
+# Reddit Investment Monitor · Reddit 投资观察
+
+[English](README.md) · **简体中文**
+
+[![离线演示测试](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml/badge.svg)](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
+[![MIT 许可证](https://img.shields.io/badge/license-MIT-08776b)](LICENSE)
+
+哪些股票最近突然被频繁提及？讨论最早出现在哪些社区？哪些长帖值得点开细读？这个项目用 Python 对比相邻两个 7 天窗口，生成可直接打开的静态看板和报告。无需大语言模型、数据库或 Web 服务器。
+
+**[打开中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · [英文示例报告](docs/demo.md) · [创建私有副本](https://github.com/ariesmayol/reddit-investment-monitor/generate)
+
+[快速开始](#快速开始) · [看板解读](#看板解读) · [私有部署](#私有部署) · [常见问题](#常见问题) · [参与贡献](#参与贡献) · [许可证](#许可证)
+
+## 选择使用方式
+
+| 使用方式 | Reddit 讨论 | 行情 | 所需条件 |
+| --- | --- | --- | --- |
+| 公开看板 | 固定模拟样本 | TradingView 真实行情，可能延迟 | 浏览器和网络 |
+| 离线模拟 | 固定模拟样本 | 虚构的代码、股价和期权合约 | 浏览器和下载好的 HTML 文件 |
+| 私有采集 | 获得授权的 Reddit 样本 | 第三方行情快照 | Python、网络和适用的访问许可 |
+
+> [!NOTE]
+> **为什么使用模拟数据？** 固定样本让任何人都能复现分析，无需申请 API 密钥，也避免公开转载用户原帖。公开版热度分数和主题变化不代表当前 Reddit 舆情。选择 NVDA、TSLA、AMD、MSFT、SPY 或 QQQ 后，浏览器会直接加载 [TradingView 行情图](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/)。
+
+## 快速开始
+
+可以先打开[中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)。以模拟数据中的 NVDA 为例，第一周 79 篇去重帖中有 16 篇提及它，第二周 99 篇中有 27 篇提及。讨论占比从 20.25% 升至 27.27%，增加 **7.02 个百分点**。再看「跨社区扩散」，就能找到本周新增讨论的社区。
+
+如需在本地生成中英文版本，安装 Python 3.11 或更高版本及 [uv](https://docs.astral.sh/uv/)，然后运行以下命令。
+
+```sh
+git clone https://github.com/ariesmayol/reddit-investment-monitor.git
+cd reddit-investment-monitor
+uv run --frozen python -m insights demo
+```
+
+使用 pip 时，先激活新的虚拟环境，在仓库根目录运行 `python -m pip install --require-hashes -r requirements.txt`，然后执行 `python -m insights demo`。
+
+首次安装依赖需要联网。生成演示文件的过程不调用外部 API。打开 `build/demo/` 目录即可查看结果。
+
+| 输出 | 简体中文 | 英文 |
+| --- | --- | --- |
+| 带在线行情的看板 | `zh.html` | `index.html` |
+| 可独立打开的离线模拟 | `sandbox-zh.html` | `sandbox.html` |
+| 示例报告和代码统计 | 与英文版共用，字段为英文 | `report.md`、`tickers.csv` |
+
+在离线模拟页筛选虚构代码 `ZETAQ`，切换日 K 和折线，或显示 20 日均线。也可以在压力测试计算器里修改假设跌幅，观察资金需求和潜在盈亏。刷新页面或切换语言会重置输入。
+
+## 看板解读
+
+| 模块 | 入选条件 | 如何阅读 |
+| --- | --- | --- |
+| 异常热度 | 近 7 天至少 3 篇去重帖，篇数和占比同时上升 | 按讨论占比增加的百分点排序 |
+| 跨社区扩散 | 本周至少两个社区提及，且至少一个社区上周未提及 | 按本周首次观察的顺序展示，加号标记新增社区 |
+| 升温中的叙事 | 对宏观和行业关键词采用相同的增长筛选规则 | 同帖代码反映关联，词表之外的主题可能漏掉 |
+| 深度原帖候选 | 提及股票代码，至少 250 个英文单词，命中财报、估值、数字、风险中的至少两类 | 最多选出 10 篇，每个社区最多 2 篇 |
+
+四个模块在每个 7 天窗口内分别去重。同一讨论归入最早观察到它的社区。有父帖标识时按父帖归并转帖，规范化后至少 120 个字符的相同正文按哈希归并。短帖和改写内容仍可能重复。样本覆盖不足会放大增幅，出现顺序也不能证明社区之间的影响关系。
+
+原帖筛选中，每命中一类线索加 25 分，词数除以 60 和评论数除以 2 各自最多加 20 分。分数用于安排阅读顺序，论据仍需回到原帖核查。
+
+<details>
+<summary>观察名单、行情对照和期权模型的计算假设</summary>
+
+- **观察名单**要求至少 3 篇去重帖、覆盖至少 2 个社区。每篇去重帖和每次去重后的标题提及各计 1 分，每多一个社区加 1 分，社区加分最多 4 分。股票最多 8 只，基金最多 2 只。长帖按正文哈希去重，社区覆盖单独计算。
+- **讨论来源**对照 ValueInvesting、SecurityAnalysis 与 wallstreetbets。所在社区不能直接代表用户身份。英文关键词规则可能漏掉反讽、否定和新主题。
+- **价格图表**最多展示 6 个月的日线，可选 21、63 或 126 个交易日。比较时请核对收盘日期和交易所。
+- **看跌期权筛选**优先选择距到期 30 天、行权价接近现价 95% 的合约。候选范围为 21 至 45 天，行权价不低于现价 90% 且低于现价。买价须大于零且不超过卖价，价差最多为中间价的 20%。隐含波动率用欧式期权模型估算，假设利率 4%、股息率为零。历史波动率 RV20 取 20 个复权日对数收益率的样本标准差乘以 √252。
+- **压力测试**假设每张合约对应 100 股，即使压力情景下的股价仍高于行权价，也按全部被行权计算。每个代码的已有股数只填一次。盈亏包含已有持股的价格变化，忽略手续费、税费和提前行权。
+
+</details>
+
+## 私有部署
+
+先阅读 [Reddit Data API 说明](https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki)和[开发者使用政策](https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy)，确认授权覆盖你的实际用途。私有采集依赖 PRAW 和 Reddit API 的可用性。
+
+1. 编辑 [config.yaml](config.yaml)。默认监测 10 个社区，每个社区最多读取 500 帖。至少配置两个不同的社区，`post_limit` 取值为 1 至 1000，`equities` 和 `funds` 中的代码使用 1 至 5 个大写英文字母。容易被 YAML 误读的值请加引号，例如 `"ON"`。这些配置仅影响真实采集。
+2. 如果还没有 `.env`，将 [.env.example](.env.example) 复制为 `.env`。填写 `REDDIT_CLIENT_ID`、`REDDIT_CLIENT_SECRET` 和能说明应用用途的 `REDDIT_USER_AGENT`。请妥善保管凭据。
+3. 在仓库根目录运行 `uv run --frozen python -m insights live`。打开中文看板 `build/live/zh.html` 或英文看板 `build/live/index.html`，核对时间戳和社区覆盖表。同一目录还有 `report.md` 和 `tickers.csv`。
+
+> [!IMPORTANT]
+> 只读采集器在内存中处理标题和正文，使用评论数量，不下载评论正文。报告不写入帖子正文或用户名。**私有 HTML 可能包含入选原帖的 Reddit 链接**，Markdown 和 CSV 不包含这些链接。请勿把私有输出、凭据或基本面缓存提交到公开仓库、GitHub Pages 或问题反馈中。
+
+### 使用 GitHub Actions 定时运行
+
+1. [使用模板创建仓库](https://github.com/ariesmayol/reddit-investment-monitor/generate)，选择 **Private**，保留默认分支 `main` 并启用 Actions。
+2. 打开 **Settings → Secrets and variables → Actions**。将上述三个 Reddit 配置分别添加为仓库 **Secrets**。在 **Variables** 中创建 `ENABLE_LIVE`，值设为 `true`。
+3. 打开 **Actions → Private monitor → Run workflow** 手动试跑。成功后下载 `private-report`，附件保留一天，包含 `index.html`、`report.md` 和 `tickers.csv`。如需完整中文 HTML，请使用上面的本地命令生成。
+
+[定时工作流](.github/workflows/live.yml)计划每天 UTC 23:30 运行，即北京时间次日 07:30。工作流只有仓库读取权限，不会提交报告。将 `ENABLE_LIVE` 改为 `false` 即可停止采集。启用前请确认远程处理权限和 Actions 用量费用。
+
+## 常见问题
+
+| 现象 | 排查方法 |
+| --- | --- |
+| 行情图空白 | 点击「重新加载」或「在 TradingView 打开」。离线模拟页无需联网 |
+| 找不到某个代码 | 检查代码名单、歧义词过滤和最低帖子数、社区数要求 |
+| 讨论量突然暴增 | 查看社区覆盖表。活跃社区可能在回溯满 14 天前就达到帖子上限 |
+| 报告过旧或价格缺失 | 查看时间戳和运行日志。采集失败可能留下旧文件，横线表示数据不可用 |
+| 工作流被跳过 | 确认仓库为私有、分支为 `main`，且 `ENABLE_LIVE` 是值为 `true` 的变量 |
+
+## 参与贡献
+
+欢迎[提交 Issue](https://github.com/ariesmayol/reddit-investment-monitor/issues)。请提供可复现的最小模拟示例、预期行为和实际结果。提交拉取请求时请附上回归测试，测试数据只使用虚构样本。
+
+| 文件 | 用途 |
+| --- | --- |
+| [market.py](insights/market.py) · [ticker_extractor.py](insights/ticker_extractor.py) | 采集和代码识别 |
+| [discovery.py](insights/discovery.py) · [radar.py](insights/radar.py) | 去重、主题识别和排名 |
+| [quotes.py](insights/quotes.py) · [trading.py](insights/trading.py) | 行情快照和情景计算 |
+| [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) | 报告生成、模板和中文翻译 |
+| [tests](tests/) · [docs](docs/) | 离线测试和公开演示 |
+
+先运行测试。如果改动影响页面或报告，请继续执行后面三条命令，更新[持续集成检查](.github/workflows/demo.yml)会比对的五个文件。
+
+```sh
+uv run --frozen python -m unittest discover -s tests
+uv run --frozen python -m insights demo
+cp build/demo/index.html build/demo/zh.html build/demo/sandbox.html build/demo/sandbox-zh.html docs/
+cp build/demo/report.md docs/demo.md
+```
+
+## 许可证
+
+项目代码采用 [MIT 许可证](LICENSE)。内置的 [TradingView Lightweight Charts™](https://www.tradingview.com/) 5.4.0 采用 [Apache 2.0 许可证](insights/vendor/LICENSE)，详见[版权声明](insights/vendor/NOTICE)。第三方数据权利归各提供方所有。使用前请查阅 [Yahoo Finance 数据再分发限制](https://help.yahoo.com/kb/account/SLN2310.html)以及 Nasdaq 和 Finviz 的适用条款。各数据源的可用性、延迟和覆盖范围可能不同。
+
+本项目独立开发，与 Reddit 及行情提供方无隶属关系。仅供学习和研究，讨论热度不能预测收益。软件不执行交易，也不提供投资建议。

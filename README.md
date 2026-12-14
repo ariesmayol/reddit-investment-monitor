@@ -1,35 +1,33 @@
 # Reddit Investment Monitor
 
+**English** · [简体中文](README.zh-CN.md)
+
 [![Offline demo](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml/badge.svg)](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 [![License MIT](https://img.shields.io/badge/license-MIT-08776b)](LICENSE)
 
-Explore stock and ETF charts, compare simulated community activity, and stress-test cash-secured puts. The public market chart requires internet access. Python builds the offline sandbox and private snapshots without an LLM, database or web server.
+Find tickers gaining attention on Reddit, see which communities picked them up, and choose original posts worth reading. Python compares two consecutive seven-day windows and builds static reports. No LLM, database or web server is required.
 
-**[简体中文版](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · **[Open the interactive demo](https://ariesmayol.github.io/reddit-investment-monitor/)** · [Read the sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
+**[Open the dashboard](https://ariesmayol.github.io/reddit-investment-monitor/)** · [中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html) · [Offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) · [Sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
-Select NVDA, TSLA, AMD, MSFT, SPY or QQQ to load a [TradingView market chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) directly in your browser.
+[Quick start](#quick-start) · [Method](#how-to-read-the-dashboard) · [Private setup](#private-setup) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [License](#license)
+
+## Choose a mode
+
+| Mode | Reddit discussions | Market data | Requirements |
+| --- | --- | --- | --- |
+| Public dashboard | Fixed simulations | TradingView charts, possibly delayed | Browser and internet |
+| Offline sandbox | Fixed simulations | Fictional tickers, prices and options | Browser and the downloaded HTML file |
+| Private collection | Your authorized Reddit sample | Third-party snapshots | Python, internet and approved access |
 
 > [!NOTE]
-> **Why do we use simulated Reddit data?**
->
-> Fixed examples let anyone explore how the scores and themes are calculated without a Reddit API key or the need to republish anyone’s posts. They also make the results easy to reproduce. Only the TradingView chart uses real market data, which may be delayed. The scores and themes don’t reflect current Reddit sentiment.
->
-> In the offline sandbox, prices and options contracts are fictional too.
+> **Why simulate Reddit activity?** Everyone can reproduce the example without an API key or republishing anyone’s posts. The public scores and themes do not describe current Reddit sentiment. Selecting NVDA, TSLA, AMD, MSFT, SPY or QQQ loads a [TradingView chart](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) in your browser.
 
-## Reddit discovery
+## Quick start
 
-Start with the two most recent seven-day windows. Each window counts an identical long post once, assigning it to its first observed community. Explicit crossposts use the parent ID when available. Rewrites and short copies may still count twice.
+For a first look, open the [public dashboard](https://ariesmayol.github.io/reddit-investment-monitor/). In the simulated example, NVDA appears in 16 of 79 stories in week one and 27 of 99 in week two. Its share rises from 20.25% to 27.27%, a gain of **7.02 percentage points**. The adjacent community table shows where it appeared.
 
-- **Unusual attention** ranks tickers by the increase in their share of all distinct stories. Both count and share must rise, with at least three recent stories. A move from 2% to 5% adds three percentage points.
-- **Cross-community reach** shows where each ticker appeared first this week. A plus sign marks communities absent last week. At least two communities and one new appearance are required. The order cannot establish influence.
-- **Emerging narratives** applies the same share test to a fixed vocabulary of macro and industry themes. Co-mentions identify related symbols. Themes outside the vocabulary will be missed.
-- **Research shortlist** requires a ticker, 250 words and at least two cues from filings, valuation, figures and risk. Each cue earns 25 points. Word count divided by 60 and replies divided by two each contribute up to 20 points. The top ten include at most two posts per community. Open the private HTML report to review original posts. Public examples are fictional.
-
-All four modules run in Python without LLM calls. Partial coverage can exaggerate changes. A high score does not verify a claim.
-
-## Run the demo
-
-With Python 3.11+ and [uv](https://docs.astral.sh/uv/), run from the project root.
+To build both language versions locally, use Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 git clone https://github.com/ariesmayol/reddit-investment-monitor.git
@@ -37,58 +35,94 @@ cd reddit-investment-monitor
 uv run --frozen python -m insights demo
 ```
 
-Open `build/demo/index.html` with internet access for market charts or use [the offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) locally at `build/demo/sandbox.html`. The sandbox uses fictional symbols, quotes and contracts. Try ZETAQ in the filter and change the decline assumption in the stress calculator. The Markdown report and CSV also use fictional assets.
+With pip, activate a fresh virtual environment, run `python -m pip install --require-hashes -r requirements.txt`, then `python -m insights demo`. Run commands from the repository root.
 
-For pip, use a fresh virtual environment and run `python -m pip install --require-hashes -r requirements.txt`, followed by `python -m insights demo`.
+Open files directly from `build/demo/`. The first dependency installation needs internet access. The demo build itself makes no API calls.
 
-## What to look for
+| Output | English | Simplified Chinese |
+| --- | --- | --- |
+| Dashboard with online charts | `index.html` | `zh.html` |
+| Self-contained sandbox | `sandbox.html` | `sandbox-zh.html` |
+| Sample report and ticker counts | `report.md`, `tickers.csv` | Same files, English labels |
 
-| Question | Dashboard panel |
+In the sandbox, filter for `ZETAQ`, switch between candles and a line chart, or toggle the 20-session moving average. Change the assumed decline in the put calculator to see the cash requirement and potential loss. Reloading or switching languages resets the inputs.
+
+## How to read the dashboard
+
+| Panel | What qualifies | How to interpret it |
+| --- | --- | --- |
+| Unusual attention | At least three recent stories, with both count and share rising | Ranked by gain in share of all distinct stories |
+| Cross-community reach | At least two current communities, including one absent last week | Ordered by first observation this week. A plus sign marks a new community |
+| Emerging narratives | Same growth test applied to macro and industry keywords | Co-mentions show related tickers. The vocabulary limits what can surface |
+| Research shortlist | A ticker, at least 250 words and two or more cues from filings, valuation, figures and risks | Up to ten reading candidates, at most two per community |
+
+Each discovery window credits a repeated story to its first observed community. Explicit crossposts use the parent ID when available. Identical normalized bodies of at least 120 characters are grouped by hash. Short copies and paraphrases can slip through. Incomplete coverage can exaggerate changes. Timing alone cannot establish influence.
+
+The shortlist awards 25 points per cue category. Word count divided by 60 and reply count divided by two each add up to 20 points. The score cannot verify the author’s claims.
+
+<details>
+<summary>Watchlist, market comparisons and options assumptions</summary>
+
+- **Watchlist** requires three distinct stories and two communities. Add one point per story, one per distinct headline hit and up to four for additional communities. Up to eight stocks and two funds qualify. The watchlist uses body hashes for long duplicates and counts community appearances separately.
+- **Discussion sources** compares ValueInvesting and SecurityAnalysis with wallstreetbets. Community membership does not identify investor type. English keyword rules can miss irony, negation or new themes.
+- **Charts** show up to six months of daily bars in windows of 21, 63 or 126 sessions. Check the close date and exchange before comparing symbols.
+- **Put screen** prefers 30 days to expiry and 95% of spot. It accepts 21–45 days, strikes from 90% of spot to below spot, positive uncrossed bids and spreads at most 20% of midpoint. Estimated European IV assumes 4% interest and zero dividends. RV20 annualizes the sample standard deviation of 20 adjusted daily log returns by √252.
+- **Stress test** assumes full assignment at 100 shares per contract, even above strike. Enter existing shares once per ticker. P/L includes changes in existing holdings and excludes fees, taxes and early exercise.
+
+</details>
+
+## Private setup
+
+Review the [Reddit Data API Wiki](https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki) and [Responsible Builder Policy](https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy). Use live mode only with approval covering your use case. The optional adapter depends on continued PRAW and API availability.
+
+1. Edit [config.yaml](config.yaml). Defaults cover ten communities and up to 500 posts each. Use at least two unique communities, a `post_limit` of 1–1000 and uppercase `equities` and `funds` of 1–5 letters. Quote YAML values such as `"ON"`. These settings affect live mode only.
+2. Copy [.env.example](.env.example) to `.env` if you do not already have one. Set `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and a descriptive `REDDIT_USER_AGENT`. Keep credentials private.
+3. Run `uv run --frozen python -m insights live`. Check the timestamp and coverage table in `build/live/index.html` or `build/live/zh.html`. The same folder contains `report.md` and `tickers.csv`.
+
+> [!IMPORTANT]
+> The read-only collector processes titles and bodies in memory and uses reply counts without fetching comment text. Reports omit post text and usernames. **Private HTML can contain links to shortlisted Reddit posts.** The Markdown and CSV omit those links. Keep live files, credentials and the fundamentals cache out of public commits, Pages and issue reports.
+
+### Schedule a private run
+
+1. [Use the template](https://github.com/ariesmayol/reddit-investment-monitor/generate), choose **Private**, keep `main` as the default branch and enable Actions.
+2. Under **Settings → Secrets and variables → Actions**, add the three Reddit settings as repository **secrets**. Create the **variable** `ENABLE_LIVE` with value `true`.
+3. Run **Actions → Private monitor → Run workflow**. Download `private-report` from a successful run. The one-day artifact contains `index.html`, `report.md` and `tickers.csv`. Run locally for the Chinese HTML.
+
+The [workflow](.github/workflows/live.yml) is scheduled for 23:30 UTC daily (07:30 the next day in Beijing). It has read-only repository access and never commits reports. Disable `ENABLE_LIVE` to stop collection. Check your data permissions and Actions costs before enabling remote runs.
+
+## Troubleshooting
+
+| Symptom | What to check |
 | --- | --- |
-| Is a topic spreading beyond one community? | Ranked watchlist, distinct stories, headline counts and community coverage |
-| What changed this week? | Consecutive seven-day windows, five-session returns and macro themes |
-| Is discussion concentrated in speculative forums? | ValueInvesting and SecurityAnalysis versus wallstreetbets |
-| What assumptions drive a put quote? | Bid, ask, estimated IV, realized volatility and spread |
-| How much cash would full assignment require? | Editable positions, break-even prices, cash shortfall and stressed P/L |
-| Which fundamentals are missing? | Margin, P/FCF, debt/equity and P/E screens |
+| Blank market chart | Try **Reload chart** or **Open on TradingView**. The sandbox works offline |
+| Missing ticker | Check the symbol lists, ambiguity filters and minimum story and community counts |
+| Unexpected spike | Check coverage. A busy community may hit the post limit before reaching 14 days |
+| Old report or missing prices | Check the timestamp and workflow logs. Failed runs may leave old files. Dashes indicate unavailable values |
+| Skipped workflow | Confirm the repository is private, the branch is `main` and `ENABLE_LIVE` is a variable set to `true` |
 
-## Optional private data collection
+## Contributing
 
-Live mode requires your own approved access. Review the [Reddit Data API policy](https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki) and [migration guidance](https://developers.reddit.com/docs/guides/migrate/public-api). The PRAW adapter depends on continued API availability. The simulator works independently.
+[Open an issue](https://github.com/ariesmayol/reddit-investment-monitor/issues) with a minimal synthetic example, expected behavior and actual output. For pull requests, include a regression test and keep all fixtures fictional.
 
-1. Edit [config.yaml](config.yaml) to choose communities, the maximum number of posts per community and the ticker universe. The starter list is intentionally small. Quote ambiguous YAML values such as `"ON"`.
-2. Copy `.env.example` to `.env` locally. Supply your Reddit client ID, client secret and a descriptive user agent. Keep the file private.
-3. Run `uv run --frozen python -m insights live`. Results go to `build/live/`. The program processes post titles and bodies in memory. It does not collect comments or write post text, usernames or Reddit links to reports.
-4. Check the timestamp and coverage table. A failed collection can leave an earlier report on disk. Missing quotes appear as dashes.
+| Files | Responsibility |
+| --- | --- |
+| [market.py](insights/market.py) · [ticker_extractor.py](insights/ticker_extractor.py) | Collection and symbol matching |
+| [discovery.py](insights/discovery.py) · [radar.py](insights/radar.py) | Deduplication, topics and ranking |
+| [quotes.py](insights/quotes.py) · [trading.py](insights/trading.py) | Market snapshots and scenarios |
+| [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) | Reports, templates and localization |
+| [tests](tests/) · [docs](docs/) | Offline tests and published demo |
 
-### Schedule in GitHub Actions
+Run the tests. If you change generated output, also rebuild and copy the five demo files checked by [CI](.github/workflows/demo.yml).
 
-Use **Use this template → Create a new repository** and choose **Private**. Keep the default branch named `main`. In the private copy, open **Settings → Secrets and variables → Actions**.
+```sh
+uv run --frozen python -m unittest discover -s tests
+uv run --frozen python -m insights demo
+cp build/demo/index.html build/demo/zh.html build/demo/sandbox.html build/demo/sandbox-zh.html docs/
+cp build/demo/report.md docs/demo.md
+```
 
-* Add repository secrets named `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and `REDDIT_USER_AGENT`.
-* Set the repository **variable** `ENABLE_LIVE` to `true`. Enable Actions and run **Private monitor** manually for the first check.
-* The workflow schedules a daily run at 23:30 UTC. Open a successful run and download the one-day `private-report` artifact. Disable the variable to stop collection.
+## License
 
-The public repository runs offline tests. The private workflow has read-only repository permissions and never commits reports. Keep live output out of Pages, commits and public artifacts. Only enable remote processing if your permissions cover it. GitHub Actions usage may incur charges.
+The project code uses the [MIT license](LICENSE). [TradingView Lightweight Charts™](https://www.tradingview.com/) 5.4.0 is bundled under [Apache 2.0](insights/vendor/LICENSE) with its [notice](insights/vendor/NOTICE). Data rights remain with the providers. Review [Yahoo Finance redistribution restrictions](https://help.yahoo.com/kb/account/SLN2310.html) and applicable Nasdaq and Finviz terms. Provider availability, delays and coverage vary.
 
-## Method and limitations
-
-- A ticker needs at least three distinct stories in two communities. The score adds one per story, one per distinct title hit and up to four points for additional communities. The board selects up to eight equity candidates and two funds. Long identical bodies are counted once for scoring. Short posts and individual community counts can include duplicates.
-- English keyword rules flag six macro themes. A prediction cue requires bubble, AI, a burst term and next-year language in the same sentence, with some exclusions. Irony, quotations and alternate phrasing can defeat the rules.
-- The optional data adapters use Yahoo Finance, Nasdaq and Finviz. They may change, throttle or stop responding. The displayed prices may be stale or asynchronous. Review each provider’s terms before using them. [Yahoo Finance restricts redistribution](https://help.yahoo.com/kb/account/SLN2310.html).
-- The put screen prefers 30 days to expiry and a strike at 95% of spot within 21–45 days and 90–100% of spot. It rejects crossed quotes, zero bids and spreads over 20% of midpoint. The model estimates European IV at 4% interest and zero dividends. RV20 annualizes the sample standard deviation of 20 adjusted daily log returns by √252.
-- The calculator assumes full assignment at 100 shares per contract, even above strike. Existing shares are marked from the reference close. It excludes fees, taxes and early exercise. Browser inputs stay on the page.
-
-Educational software only. The tool does not place orders. A high rank measures attention and cannot establish expected returns.
-
-## Development
-
-Run `uv run --frozen python -m unittest discover -s tests`. After changing the renderer, regenerate the fixtures with `uv run --frozen python -m insights demo`, then copy `index.html`, `zh.html`, `sandbox.html` and `sandbox-zh.html` from `build/demo/` to `docs/` and `report.md` to `docs/demo.md`. CI verifies all five files.
-
-[MIT license](LICENSE) for the software. Third-party data rights remain with their providers. This is an independent project with no affiliation with Reddit or any market data provider.
-
-## Chart controls
-
-In the offline sandbox or a private snapshot, select a watchlist symbol to inspect its daily candles and volume. Switch to a line chart, toggle the 20-session moving average or choose 21, 63 or 126 sessions. Prices and indicators are snapshots. The live adapter obtains up to six months of daily bars from Yahoo Finance. The sandbox generates deterministic fictional bars, and its external link opens a blank TradingView workspace. In private mode the link passes the selected symbol to TradingView. Verify the exchange when symbols overlap.
-
-[TradingView Lightweight Charts™](https://www.tradingview.com/) 5.4.0 is bundled unmodified from the npm standalone production build under its own [Apache 2.0 license](insights/vendor/LICENSE) and [notice](insights/vendor/NOTICE). Chart rendering works locally. No brokerage account is connected.
+Independent educational project, unaffiliated with Reddit or market data providers. Attention does not predict returns. The software does not place orders or provide investment advice.
