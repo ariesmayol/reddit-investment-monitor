@@ -16,6 +16,8 @@ Python generates static dashboards and reports without requiring an LLM, databas
 
 **[Open the dashboard](https://ariesmayol.github.io/reddit-investment-monitor/)** · [中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html) · [Offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) · [Sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
+[![Simulated Reddit dashboard showing unusual attention, cross-community reach, emerging narratives and the research shortlist](docs/images/dashboard-en.png)](https://ariesmayol.github.io/reddit-investment-monitor/)
+
 [Quick start](#quick-start) · [Method](#how-to-read-the-dashboard) · [Private setup](#private-setup) · [LLM settings](#optional-llm-brief) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [License](#license)
 
 ## Choose a mode

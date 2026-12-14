@@ -16,6 +16,8 @@ Python 生成的静态看板和报告可以直接打开。核心分析无需大�
 
 **[打开中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · [英文示例报告](docs/demo.md) · [创建私有副本](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
+[![Reddit 模拟看板，展示异常热度、跨社区扩散、升温中的叙事和深度原帖候选](docs/images/dashboard-zh.png)](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)
+
 [快速开始](#快速开始) · [看板解读](#看板解读) · [私有部署](#私有部署) · [大模型设置](#大模型设置) · [常见问题](#常见问题) · [参与贡献](#参与贡献) · [许可证](#许可证)
 
 ## 选择使用方式
