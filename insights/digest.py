@@ -1,6 +1,7 @@
 from .llm import commentary
 from .discovery import discovery
 from .locale_zh import translate
+from .locale_ja import translate as japanese
 import csv
 from collections import Counter
 from pathlib import Path
@@ -116,17 +117,18 @@ def render(payload, output, demo):
         label=label,
         demo=demo,
     )
-    for zh in (False, True):
-        context["signals"] = discovery(recent, prior, scope, zh=True, demo=demo) if zh else signals
-        alternate = ("sandbox.html" if demo else "index.html") if zh else ("sandbox-zh.html" if demo else "zh.html")
+    for zh, ja in ((False, False), (True, False), (False, True)):
+        context["signals"] = discovery(recent, prior, scope, zh=zh, demo=demo, translate=japanese) if zh or ja else signals
+        alternate = ("sandbox.html" if demo else "index.html") if zh or ja else ("sandbox-zh.html" if demo else "zh.html")
         html = env.get_template("dashboard.html").render(
-            **context, zh=zh, alternate=alternate, t=translate if zh else str
+            **context, ja=ja, zh=zh, alternate=alternate, t=translate if zh else japanese if ja else str
         )
-        filename = ("sandbox-zh.html" if demo else "zh.html") if zh else "index.html"
+        suffix = "zh" if zh else "ja"
+        filename = (f"sandbox-{suffix}.html" if demo else f"{suffix}.html") if zh or ja else "index.html"
         (output / filename).write_text(html, encoding="utf-8")
 
 
-def public_page(zh=False):
+def public_page(zh=False, ja=False):
     """Public data boundary: only synthetic discussion rows and a fixed symbol list."""
     from .demo import discussions
 
@@ -147,8 +149,8 @@ def public_page(zh=False):
         undefined=StrictUndefined,
     )
     return env.get_template("public.html").render(
-        signals=discovery(recent, prior, dict.fromkeys(subs, True), zh=zh, demo=True),
-        alternate="index.html" if zh else "zh.html", t=translate if zh else str,
-        zh=zh, demo=True, symbols=symbols, watch=watch[3], themes=macro[3],
+        signals=discovery(recent, prior, dict.fromkeys(subs, True), zh=zh, demo=True, translate=japanese if ja else str),
+        alternate="index.html" if zh or ja else "zh.html", t=translate if zh else japanese if ja else str,
+        ja=ja, zh=zh, demo=True, symbols=symbols, watch=watch[3], themes=macro[3],
         current=len(recent), previous=len(prior), subs=len(subs),
     )

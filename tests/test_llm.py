@@ -7,6 +7,7 @@ import requests
 from jinja2 import Environment, FileSystemLoader
 
 from insights.llm import commentary
+from insights.locale_ja import translate as japanese
 
 
 def fixture():
@@ -54,6 +55,19 @@ class Briefing(unittest.TestCase):
         html = Environment(loader=FileSystemLoader(Path("insights")), autoescape=True).get_template(
             "llm.html").render(briefing=result, zh=True)
         self.assertIn("&lt;b&gt;Test&lt;/b&gt;", html)
+        self.assertNotIn(self.env["LLM_API_KEY"], html)
+
+    def test_japanese_brief_language(self, post):
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = dict(
+            choices=[dict(message=dict(content="<b>要点</b>"), finish_reason="stop")],
+            usage=dict(total_tokens=45))
+        result = commentary(fixture(), env={**self.env, "LLM_LANGUAGE": "ja", "LLM_MODULES": "brief"})
+        self.assertIn("in Japanese.", post.call_args.kwargs["json"]["messages"][0]["content"])
+        html = Environment(loader=FileSystemLoader(Path("insights")), autoescape=True).get_template(
+            "llm.html").render(briefing=result, zh=False, ja=True, t=japanese)
+        self.assertIn("AI調査メモ", html)
+        self.assertIn("&lt;b&gt;要点&lt;/b&gt;", html)
         self.assertNotIn(self.env["LLM_API_KEY"], html)
 
     def test_failure_keeps_report(self, post):

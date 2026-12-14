@@ -1,6 +1,6 @@
 # Reddit Investment Monitor
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [![Offline demo](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml/badge.svg)](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
@@ -14,7 +14,7 @@ To find out what people disagree about, look at the themes associated with the t
 
 Python generates static dashboards and reports without requiring an LLM, database or web server. Private runs can generate an [optional LLM brief](#optional-llm-brief) from aggregate data to summarize weekly changes, identify rising themes and suggest questions to investigate. This feature is off by default and supports local models or a cloud API.
 
-**[Open the dashboard](https://ariesmayol.github.io/reddit-investment-monitor/)** · [中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html) · [Offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) · [Sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
+**[Open the dashboard](https://ariesmayol.github.io/reddit-investment-monitor/)** · [中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html) · [日本語](https://ariesmayol.github.io/reddit-investment-monitor/ja.html) · [Offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) · [Sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
 [![Simulated Reddit dashboard showing unusual attention, cross-community reach, emerging narratives and the research shortlist](docs/images/dashboard-en.png)](https://ariesmayol.github.io/reddit-investment-monitor/)
 
@@ -37,7 +37,7 @@ For a first look, open the [public dashboard](https://ariesmayol.github.io/reddi
 
 Suppose you want to check the assumptions behind an NVDA valuation. The research shortlist points to a simulated 350-word post in r/ValueInvesting that mentions filings, valuation and risk. In a private run, click the ticker in that row to read the original post.
 
-To build both language versions locally, use Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+To build all three language versions locally, use Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 git clone https://github.com/ariesmayol/reddit-investment-monitor.git
@@ -49,11 +49,11 @@ With pip, activate a fresh virtual environment, run `python -m pip install --req
 
 Open files directly from `build/demo/`. The first dependency installation needs internet access. The demo build itself makes no API calls.
 
-| Output | English | Simplified Chinese |
-| --- | --- | --- |
-| Dashboard with online charts | `index.html` | `zh.html` |
-| Self-contained sandbox | `sandbox.html` | `sandbox-zh.html` |
-| Sample report and ticker counts | `report.md`, `tickers.csv` | Same files, English labels |
+| Output | English | Simplified Chinese | Japanese |
+| --- | --- | --- | --- |
+| Dashboard with online charts | `index.html` | `zh.html` | `ja.html` |
+| Self-contained sandbox | `sandbox.html` | `sandbox-zh.html` | `sandbox-ja.html` |
+| Sample report and ticker counts | `report.md`, `tickers.csv` | Same files, English labels | Same files, English labels |
 
 In the sandbox, filter for `ZETAQ`, switch between candles and a line chart, or toggle the 20-session moving average. Change the assumed decline in the put calculator to see the cash requirement and potential loss. Reloading or switching languages resets the inputs.
 
@@ -83,7 +83,7 @@ python3 scripts/scan.py --demo --ticker NVDA
 uv run --no-project --script scripts/scan.py --live --subs stocks ValueInvesting --ticker NVDA --links
 ```
 
-Add `--lang zh`, `--topic "AI bubble"` or `--html review.html` as needed. Each scan compares consecutive seven-day windows using up to 500 recent posts per community by default. The agent receives counts, screening cues and optional links. No separate LLM API is called. Single-community scans support rankings and themes. Reach comparisons need multiple communities.
+Add `--lang zh`, `--lang ja`, `--topic "AI bubble"` or `--html review.html` as needed. Each scan compares consecutive seven-day windows using up to 500 recent posts per community by default. The agent receives counts, screening cues and optional links. No separate LLM API is called. Single-community scans support rankings and themes. Reach comparisons need multiple communities.
 
 For saved reports, supply the generated `report.md` path or name your private template copy as `OWNER/REPO`. GitHub access requires an authenticated `gh` CLI with repository access. The reader uses the latest successful run's `private-report` artifact. Use a saved report if the artifact has expired. Request `--links` only for original reading links. Check how your agent handles private data before sharing a report.
 
@@ -123,7 +123,7 @@ Review the [Reddit Data API Wiki](https://support.reddithelp.com/hc/en-us/articl
 
 1. Edit [config.yaml](config.yaml). Defaults cover ten communities and up to 500 posts each. Use at least two unique communities, a `post_limit` of 1–1000 and uppercase `equities` and `funds` of 1–5 letters. Quote YAML values such as `"ON"`. These settings affect live mode only.
 2. Copy [.env.example](.env.example) to `.env` if you do not already have one. Set `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and a descriptive `REDDIT_USER_AGENT`. Keep credentials private.
-3. Run `uv run --frozen python -m insights live`. Check the timestamp and coverage table in `build/live/index.html` or `build/live/zh.html`. The same folder contains `report.md` and `tickers.csv`.
+3. Run `uv run --frozen python -m insights live`. Check the timestamp and coverage table in `build/live/index.html`, `build/live/zh.html` or `build/live/ja.html`. The same folder contains `report.md` and `tickers.csv`.
 
 > [!IMPORTANT]
 > The read-only collector processes titles and bodies in memory and uses reply counts without fetching comment text. Reports omit post text and usernames. **Private HTML can contain links to shortlisted Reddit posts.** The Markdown and CSV omit those links. Keep live files, credentials and the fundamentals cache out of public commits, Pages and issue reports.
@@ -132,7 +132,7 @@ Review the [Reddit Data API Wiki](https://support.reddithelp.com/hc/en-us/articl
 
 1. [Use the template](https://github.com/ariesmayol/reddit-investment-monitor/generate), choose **Private**, keep `main` as the default branch and enable Actions.
 2. Under **Settings → Secrets and variables → Actions**, add the three Reddit settings as repository **secrets**. Create the **variable** `ENABLE_LIVE` with value `true`.
-3. Run **Actions → Private monitor → Run workflow**. Download `private-report` from a successful run. The one-day artifact contains `index.html`, `zh.html`, `report.md` and `tickers.csv`.
+3. Run **Actions → Private monitor → Run workflow**. Download `private-report` from a successful run. The one-day artifact contains `index.html`, `zh.html`, `ja.html`, `report.md` and `tickers.csv`.
 
 The [workflow](.github/workflows/live.yml) is scheduled for 23:30 UTC daily (07:30 the next day in Beijing). It has read-only repository access and never commits reports. Disable `ENABLE_LIVE` to stop collection. Check your data permissions and Actions costs before enabling remote runs.
 
@@ -149,7 +149,7 @@ The four discovery panels and market calculations run without a model. Expand **
 | `LLM_LOCAL_ONLY` | When true, only loopback inference is allowed. The client ignores proxy environment settings and refuses redirects |
 | `LLM_BASE_URL` | HTTPS [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) base URL, without `/chat/completions`. A local server can use `http://localhost:11434/v1` without a key |
 | `LLM_MODEL` | Model ID supplied by your provider |
-| `LLM_LANGUAGE` | `zh` or `en`. Both HTML files share the same generated text |
+| `LLM_LANGUAGE` | `zh`, `en` or `ja`. All HTML files share the same generated text |
 | `LLM_MAX_TOKENS` | Output limit, 128–2000, default 600. Input tokens are separate |
 | `LLM_MODULES` | Comma-separated `brief` for attention and reach, `themes` for narrative changes, `questions` for verification prompts using all three tables |
 
@@ -174,7 +174,7 @@ Regenerate the private report to apply. The live build makes at most one model r
 | [market.py](insights/market.py) · [ticker_extractor.py](insights/ticker_extractor.py) | Collection and symbol matching |
 | [discovery.py](insights/discovery.py) · [radar.py](insights/radar.py) | Deduplication, topics and ranking |
 | [quotes.py](insights/quotes.py) · [trading.py](insights/trading.py) | Market snapshots and scenarios |
-| [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) | Reports, templates and localization |
+| [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) · [locale_ja.py](insights/locale_ja.py) | Reports, templates and localization |
 | [tests](tests/) · [docs](docs/) | Offline tests and published demo |
 
 Run the tests. If you change generated output, also rebuild and copy the demo files and skill fixture checked by [CI](.github/workflows/demo.yml).
@@ -182,7 +182,7 @@ Run the tests. If you change generated output, also rebuild and copy the demo fi
 ```sh
 uv run --frozen python -m unittest discover -s tests
 uv run --frozen python -m insights demo
-cp build/demo/index.html build/demo/zh.html build/demo/sandbox.html build/demo/sandbox-zh.html docs/
+cp build/demo/index.html build/demo/zh.html build/demo/ja.html build/demo/sandbox.html build/demo/sandbox-zh.html build/demo/sandbox-ja.html docs/
 cp build/demo/report.md docs/demo.md
 cp build/demo/report.md skills/reddit-insights/references/demo.md
 ```

@@ -1,6 +1,6 @@
 # Reddit Investment Monitor · Reddit 投资观察
 
-[English](README.md) · **简体中文**
+[English](README.md) · **简体中文** · [日本語](README.ja.md)
 
 [![离线演示测试](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml/badge.svg)](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
@@ -14,7 +14,7 @@ Reddit 投资观察帮你从多个投资社区的帖子里挑出本周值得跟�
 
 Python 生成的静态看板和报告可以直接打开。核心分析无需大语言模型、数据库或 Web 服务器。私有版可选启用[大模型简报](#大模型设置)，根据汇总数据概括本周变化、归纳升温主题并提出核查问题。该功能默认关闭，支持本地模型和云端 API。
 
-**[打开中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · [英文示例报告](docs/demo.md) · [创建私有副本](https://github.com/ariesmayol/reddit-investment-monitor/generate)
+**[打开中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [日文看板](https://ariesmayol.github.io/reddit-investment-monitor/ja.html) · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · [英文示例报告](docs/demo.md) · [创建私有副本](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
 [![Reddit 模拟看板，展示异常热度、跨社区扩散、升温中的叙事和深度原帖候选](docs/images/dashboard-zh.png)](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)
 
@@ -37,7 +37,7 @@ Python 生成的静态看板和报告可以直接打开。核心分析无需大�
 
 如果你想了解这些讨论里有哪些估值依据，可以先看「深度原帖候选」。示例中，r/ValueInvesting 有一篇 350 词的模拟长帖，同时提到了财报、估值和风险。在私有看板中，点击入选帖的股票代码就能阅读原文。
 
-如需在本地生成中英文版本，安装 Python 3.11 或更高版本及 [uv](https://docs.astral.sh/uv/)，然后运行以下命令。
+如需在本地生成中英日三个语言版本，安装 Python 3.11 或更高版本及 [uv](https://docs.astral.sh/uv/)，然后运行以下命令。
 
 ```sh
 git clone https://github.com/ariesmayol/reddit-investment-monitor.git
@@ -49,11 +49,11 @@ uv run --frozen python -m insights demo
 
 首次安装依赖需要联网。生成演示文件的过程不调用外部 API。打开 `build/demo/` 目录即可查看结果。
 
-| 输出 | 简体中文 | 英文 |
-| --- | --- | --- |
-| 带在线行情的看板 | `zh.html` | `index.html` |
-| 可独立打开的离线模拟 | `sandbox-zh.html` | `sandbox.html` |
-| 示例报告和代码统计 | 与英文版共用，字段为英文 | `report.md`、`tickers.csv` |
+| 输出 | 简体中文 | 日文 | 英文 |
+| --- | --- | --- | --- |
+| 带在线行情的看板 | `zh.html` | `ja.html` | `index.html` |
+| 可独立打开的离线模拟 | `sandbox-zh.html` | `sandbox-ja.html` | `sandbox.html` |
+| 示例报告和代码统计 | 与英文版共用，字段为英文 | 与英文版共用，字段为英文 | `report.md`、`tickers.csv` |
 
 在离线模拟页筛选虚构代码 `ZETAQ`，切换日 K 和折线，或显示 20 日均线。也可以在压力测试计算器里修改假设跌幅，观察资金需求和潜在盈亏。刷新页面或切换语言会重置输入。
 
@@ -83,7 +83,7 @@ python3 scripts/scan.py --demo --ticker NVDA
 uv run --no-project --script scripts/scan.py --live --subs stocks ValueInvesting --ticker NVDA --links
 ```
 
-可加 `--lang zh`、`--topic "AI bubble"` 或 `--html review.html`。默认每个社区最多读取 500 个新帖，比较相邻两个 7 天窗口。只返回统计、筛选线索和按需提供的链接。不会单独调用大模型 API，当前 Agent 可读取输出。单社区可查看热度和主题，跨社区观察需要至少两个社区。
+可加 `--lang zh`、`--lang ja`、`--topic "AI bubble"` 或 `--html review.html`。默认每个社区最多读取 500 个新帖，比较相邻两个 7 天窗口。只返回统计、筛选线索和按需提供的链接。不会单独调用大模型 API，当前 Agent 可读取输出。单社区可查看热度和主题，跨社区观察需要至少两个社区。
 
 读取已有报告时，提供生成的 `report.md` 路径，或指定私有副本 `OWNER/REPO`。读取 GitHub 需要已登录且有访问权限的 `gh`，默认使用最近一次成功运行的 `private-report` 附件。附件过期后可改用之前保存的报告。仅在需要原帖链接时加 `--links`。允许客户端读取私有报告前，请确认其数据处理方式。
 
@@ -123,7 +123,7 @@ python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
 
 1. 编辑 [config.yaml](config.yaml)。默认监测 10 个社区，每个社区最多读取 500 帖。至少配置两个不同的社区，`post_limit` 取值为 1 至 1000，`equities` 和 `funds` 中的代码使用 1 至 5 个大写英文字母。容易被 YAML 误读的值请加引号，例如 `"ON"`。这些配置仅影响真实采集。
 2. 如果还没有 `.env`，将 [.env.example](.env.example) 复制为 `.env`。填写 `REDDIT_CLIENT_ID`、`REDDIT_CLIENT_SECRET` 和能说明应用用途的 `REDDIT_USER_AGENT`。请妥善保管凭据。
-3. 在仓库根目录运行 `uv run --frozen python -m insights live`。打开中文看板 `build/live/zh.html` 或英文看板 `build/live/index.html`，核对时间戳和社区覆盖表。同一目录还有 `report.md` 和 `tickers.csv`。
+3. 在仓库根目录运行 `uv run --frozen python -m insights live`。打开中文看板 `build/live/zh.html`、日文看板 `build/live/ja.html` 或英文看板 `build/live/index.html`，核对时间戳和社区覆盖表。同一目录还有 `report.md` 和 `tickers.csv`。
 
 > [!IMPORTANT]
 > 只读采集器在内存中处理标题和正文，使用评论数量，不下载评论正文。报告不写入帖子正文或用户名。**私有 HTML 可能包含入选原帖的 Reddit 链接**，Markdown 和 CSV 不包含这些链接。请勿把私有输出、凭据或基本面缓存提交到公开仓库、GitHub Pages 或问题反馈中。
@@ -132,7 +132,7 @@ python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
 
 1. [使用模板创建仓库](https://github.com/ariesmayol/reddit-investment-monitor/generate)，选择 **Private**，保留默认分支 `main` 并启用 Actions。
 2. 打开 **Settings → Secrets and variables → Actions**。将上述三个 Reddit 配置分别添加为仓库 **Secrets**。在 **Variables** 中创建 `ENABLE_LIVE`，值设为 `true`。
-3. 打开 **Actions → Private monitor → Run workflow** 手动试跑。成功后下载 `private-report`，附件保留一天，包含 `index.html`、`zh.html`、`report.md` 和 `tickers.csv`。
+3. 打开 **Actions → Private monitor → Run workflow** 手动试跑。成功后下载 `private-report`，附件保留一天，包含 `index.html`、`zh.html`、`ja.html`、`report.md` 和 `tickers.csv`。
 
 [定时工作流](.github/workflows/live.yml)计划每天 UTC 23:30 运行，即北京时间次日 07:30。工作流只有仓库读取权限，不会提交报告。将 `ENABLE_LIVE` 改为 `false` 即可停止采集。启用前请确认远程处理权限和 Actions 用量费用。
 
@@ -146,7 +146,7 @@ python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
 | LLM_BASE_URL | 兼容 Chat Completions 的 HTTPS 根地址，通常以 /v1 结尾。不要附带 /chat/completions 或密钥 |
 | LLM_MODEL | 服务商提供的模型 ID |
 | LLM_API_KEY | 远程接口必填。仅本机服务可留空，如 http://localhost:11434/v1 |
-| LLM_LANGUAGE | zh 或 en，一次运行只生成一种语言 |
+| LLM_LANGUAGE | zh、en 或 ja，一次运行只生成一种语言 |
 | LLM_MAX_TOKENS | 输出上限 128–2000，默认 600，不限制输入用量 |
 | LLM_MODULES | 逗号分隔。brief 根据热度与社区变化写摘要，themes 归纳主题，questions 基于前三张表提出核查问题 |
 
@@ -154,7 +154,7 @@ python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
 
 如需本机推理，在自己的电脑启动本地推理服务，在 `.env` 中设置 `LLM_ENABLED=true`、`LLM_LOCAL_ONLY=true`、`LLM_BASE_URL=http://127.0.0.1:11434/v1`，并将 `LLM_MODEL` 设为本地已安装的模型名。模型请求仅允许使用回环地址，不发送密钥，忽略环境代理，不跟随重定向。请确认推理服务自身不会转发请求。Reddit 与行情采集仍需联网。
 
-托管运行器上的 localhost 指向运行器自身。配置后手动运行 Private monitor 或等待定时刷新。本地执行 `uv run --frozen python -m insights live` 生成报告。简报仅出现在私有 HTML 中，两个语言版本共享同一份模型输出。公开演示不会读取模型密钥或调用模型。
+托管运行器上的 localhost 指向运行器自身。配置后手动运行 Private monitor 或等待定时刷新。本地执行 `uv run --frozen python -m insights live` 生成报告。简报仅出现在私有 HTML 中，各语言版本共享同一份模型输出。公开演示不会读取模型密钥或调用模型。
 
 每次最多发一次请求，只提供选中任务需要的汇总表、两期总数和覆盖提示，不发送原文、评论、作者、链接或深度原帖清单。只在授权允许第三方处理时启用。服务商可能计费，失败时保留统计结果。模型无法仅凭计数判断多空或总结原帖，请核对原始证据。
 
@@ -177,7 +177,7 @@ python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
 | [market.py](insights/market.py) · [ticker_extractor.py](insights/ticker_extractor.py) | 采集和代码识别 |
 | [discovery.py](insights/discovery.py) · [radar.py](insights/radar.py) | 去重、主题识别和排名 |
 | [quotes.py](insights/quotes.py) · [trading.py](insights/trading.py) | 行情快照和情景计算 |
-| [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) | 报告生成、模板和中文翻译 |
+| [digest.py](insights/digest.py) · [locale_zh.py](insights/locale_zh.py) · [locale_ja.py](insights/locale_ja.py) | 报告生成、模板和多语言翻译 |
 | [tests](tests/) · [docs](docs/) | 离线测试和公开演示 |
 
 先运行测试。如果改动影响页面或报告，请继续执行后面的命令，同步更新[持续集成检查](.github/workflows/demo.yml)会比对的演示文件和 Skill 样本。
@@ -185,7 +185,7 @@ python3 skills/reddit-insights/scripts/report.py --demo --ticker ZETAQ
 ```sh
 uv run --frozen python -m unittest discover -s tests
 uv run --frozen python -m insights demo
-cp build/demo/index.html build/demo/zh.html build/demo/sandbox.html build/demo/sandbox-zh.html docs/
+cp build/demo/index.html build/demo/zh.html build/demo/ja.html build/demo/sandbox.html build/demo/sandbox-zh.html build/demo/sandbox-ja.html docs/
 cp build/demo/report.md docs/demo.md
 cp build/demo/report.md skills/reddit-insights/references/demo.md
 ```

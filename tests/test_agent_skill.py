@@ -56,7 +56,7 @@ class AgentSkill(TestCase):
 
 class StandaloneScan(TestCase):
     def test_scanner_uses_current_rules(self):
-        for name in ("ticker_extractor.py", "discovery.py", "radar.py"):
+        for name in ("ticker_extractor.py", "discovery.py", "radar.py", "locale_ja.py"):
             self.assertEqual((SKILL / "scripts/monitor" / name).read_bytes(),
                              (ROOT / "insights" / name).read_bytes())
 
@@ -79,6 +79,12 @@ class StandaloneScan(TestCase):
                 [sys.executable, "-S", str(script), "--demo", "--post-limit", "3"], cwd=folder))
             self.assertTrue(short["warning"])
             self.assertFalse(short["cards"][0]["rows"])
+            ja_data = json.loads(subprocess.check_output(
+                [sys.executable, "-S", str(script), "--demo", "--lang", "ja", "--html", "demo-ja.html"], cwd=folder))
+            self.assertEqual(ja_data["cards"][0]["title"], "注目度が急上昇した銘柄")
+            ja_html = (folder / "demo-ja.html").read_text()
+            self.assertIn('lang="ja"', ja_html)
+            self.assertIn("Reddit 投資モニター", ja_html)
 
     def test_read_only_listing(self):
         from types import SimpleNamespace

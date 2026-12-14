@@ -74,12 +74,12 @@ def reading(rows):
     return result
 
 
-def discovery(recent, prior, scope, zh=False, demo=False):
+def discovery(recent, prior, scope, zh=False, demo=False, translate=lambda value: value):
     def tr(en, cn):
-        return cn if zh else en
+        return cn if zh else translate(en)
 
     def label(value):
-        return CN.get(value, value) if zh else value
+        return CN.get(value, value) if zh else translate(value)
 
     # Within each window credit identical stories to their first observed community.
     now, old = list(unique(recent)), list(unique(prior))

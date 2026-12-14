@@ -41,6 +41,8 @@ class PrivateRun(TestCase):
             render(
                 ("2030-01-01", {"stocks": False}, rows, [], {}, set()), Path(d), False
             )
+            names = {f.name for f in Path(d).iterdir()}
+            self.assertTrue({"index.html", "zh.html", "ja.html", "report.md", "tickers.csv"} <= names)
             for f in Path(d).iterdir():
                 self.assertNotIn(post.id, f.read_text())
                 self.assertNotIn(post.selftext, f.read_text())

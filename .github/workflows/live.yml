@@ -41,5 +41,6 @@ jobs:
           path: |
             build/live/index.html
             build/live/zh.html
+            build/live/ja.html
             build/live/tickers.csv
             build/live/report.md

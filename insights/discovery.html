@@ -11,15 +11,15 @@
 @media(max-width:960px){.discover{grid-template-columns:minmax(0,1fr)}}
 </style>
 {% include 'llm.html' %}
-<div class="row" style="margin-top:18px"><strong>{{'Reddit 讨论变化' if zh else 'Reddit discovery'}}</strong>
-{% if demo|default(false) %}<span class="pill">{{'模拟数据 · 不含真实帖子' if zh else 'Simulated · No real posts'}}</span>{% endif %}</div>
-<small>{{'前 7 天 → 近 7 天 · 各期去重篇数' if zh else 'Previous 7 days → latest 7 days · Distinct stories'}} {{signals.sizes[0]}} → {{signals.sizes[1]}}</small>
+<div class="row" style="margin-top:18px"><strong>{{'Redditの話題の変化' if ja else 'Reddit 讨论变化' if zh else 'Reddit discovery'}}</strong>
+{% if demo|default(false) %}<span class="pill">{{'模擬データ · 実際の投稿は含みません' if ja else '模拟数据 · 不含真实帖子' if zh else 'Simulated · No real posts'}}</span>{% endif %}</div>
+<small>{{'前の7日間 → 直近7日間 · 重複を除いた投稿数' if ja else '前 7 天 → 近 7 天 · 各期去重篇数' if zh else 'Previous 7 days → latest 7 days · Distinct stories'}} {{signals.sizes[0]}} → {{signals.sizes[1]}}</small>
 {% if signals.warning %}<div style="color:var(--amber)">{{signals.warning}}</div>{% endif %}
 <div class="discover">
 {% for card in signals.cards %}
 <article><h3><b>0{{loop.index}}</b>{{card.title}}</h3><small>{{card.note}}</small>
 <div class="scroll"><table><thead><tr>{% for col in card.columns %}<th>{{col}}</th>{% endfor %}</tr></thead>
 <tbody>{% for cells,url in card.rows %}<tr>{% for cell in cells %}<td>{% if loop.first and url %}<a href="{{url}}" target="_blank" rel="noreferrer">{{t(cell)}} ↗</a>{% else %}{{t(cell)}}{% endif %}</td>{% endfor %}</tr>
-{% else %}<tr><td colspan="{{card.columns|length}}">{{'暂无符合条件的样本' if zh else 'No qualifying observations'}}</td></tr>{% endfor %}</tbody></table></div></article>
+{% else %}<tr><td colspan="{{card.columns|length}}">{{'該当するデータがありません' if ja else '暂无符合条件的样本' if zh else 'No qualifying observations'}}</td></tr>{% endfor %}</tbody></table></div></article>
 {% endfor %}
 </div>

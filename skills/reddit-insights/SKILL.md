@@ -1,6 +1,6 @@
 ---
 name: reddit-insights
-description: Scan investment subreddits on demand or analyze saved Reddit Investment Monitor reports. Use for Reddit 投资观察, 股票讨论热度, community comparisons, rising themes, AI 泡沫 and research shortlists. Supports English and Chinese.
+description: Scan investment subreddits on demand or analyze saved Reddit Investment Monitor reports. Use for Reddit 投资观察, Reddit 投資モニター, 股票讨论热度, community comparisons, rising themes, AI 泡沫 and research shortlists. Supports English, Chinese and Japanese.
 ---
 
 # Reddit Investment Monitor
@@ -16,13 +16,14 @@ uv run --no-project --script scripts/scan.py --live --subs stocks --lang zh
 uv run --no-project --script scripts/scan.py --live --subs ValueInvesting wallstreetbets --ticker NVDA --links
 uv run --no-project --script scripts/scan.py --live --topic "AI bubble" --limit 5
 python3 scripts/scan.py --demo --ticker NVDA --lang zh
+python3 scripts/scan.py --demo --ticker NVDA --lang ja
 ```
 
 - Live scans use PRAW and python-dotenv via uv. Alternatively install `praw==7.7.1` and `python-dotenv>=1,<2` into a dedicated environment and run the same script with python3. Offline demo mode requires only Python.
 - Read credentials from environment variables or `~/.config/reddit-insights/.env`. A user-specified file can be passed with `--env-file`. Required names are `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and `REDDIT_USER_AGENT`. Never ask for values in chat or display credentials. If missing, explain local setup. Do not search unrelated projects for keys.
 - Output is JSON by default. Add `--html /absolute/new-file.html` when requested. Links require `--links`. No post text or author names are returned. Use only the aggregate metadata for your analysis unless the user supplies source material. The host agent can see tool output.
 - The scan reads up to 500 newest posts per subreddit by default, capped at 1000 with `--post-limit`. It compares the last seven days with the preceding seven. A false coverage flag means the listing did not reach 14 days. Do not present other time windows as measured.
-- Use `focus` and `top_mentions` for single-community questions. Focus counts and the shortlist apply both filters. The first three discovery tables always describe the full sample. Cross-community reach needs at least two communities. Tickers use a bundled starter list plus the requested symbol. Use uppercase codes in queries. Bare ambiguous codes may be excluded. Topic matches are case-insensitive literal phrases or English topic labels. Translate Chinese questions into matching English terms such as "AI bubble" or "AI spending".
+- Use `focus` and `top_mentions` for single-community questions. Focus counts and the shortlist apply both filters. The first three discovery tables always describe the full sample. Cross-community reach needs at least two communities. Tickers use a bundled starter list plus the requested symbol. Use uppercase codes in queries. Bare ambiguous codes may be excluded. Topic matches are case-insensitive literal phrases or English topic labels. Translate non-English questions into matching English terms such as "AI bubble" or "AI spending".
 - When a live scan fails, report that limitation. Do not quietly replace it with a demo or trigger external workflows.
 
 ## Saved reports

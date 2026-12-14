@@ -1,14 +1,16 @@
-<a class="pill" id="language" lang="{{'en' if zh else 'zh-CN'}}" href="{{alternate}}" hreflang="{{'en' if zh else 'zh-CN'}}">{{'English' if zh else '简体中文'}}</a>
+{% set sandbox = alternate.startswith('sandbox') %}
+<a class="pill" id="language" lang="{{'en' if zh or ja else 'zh-CN'}}" href="{{alternate}}" hreflang="{{'en' if zh or ja else 'zh-CN'}}">{{'English' if zh or ja else '简体中文'}}</a>
+<a class="pill" lang="{{'zh-CN' if ja else 'ja'}}" hreflang="{{'zh-CN' if ja else 'ja'}}" href="{{'sandbox-' if sandbox else ''}}{{'zh' if ja else 'ja'}}.html">{{'简体中文' if ja else '日本語'}}</a>
 <script>
 (() => {
-  const toggle=document.getElementById('language');
   const key='reddit-monitor-language';
-  toggle.addEventListener('click',()=>{
-    try {localStorage.setItem(key,toggle.lang)} catch {}
-  });
+  document.querySelectorAll('a[hreflang]').forEach(link=>link.addEventListener('click',()=>{
+    try {localStorage.setItem(key,link.lang)} catch {}
+  }));
   try {
-    if(location.pathname.endsWith('/') && localStorage.getItem(key)==='zh-CN'){
-      location.replace('zh.html'+location.search+location.hash);
+    const page={'zh-CN':'zh.html',ja:'ja.html'}[localStorage.getItem(key)];
+    if(location.pathname.endsWith('/') && typeof page==='string'){
+      location.replace(page+location.search+location.hash);
     }
   } catch {}
 })();

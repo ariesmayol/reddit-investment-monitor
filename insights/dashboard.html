@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="{{'zh-CN' if zh else 'en'}}"><head>
+<html lang="{{'ja' if ja else 'zh-CN' if zh else 'en'}}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>{% if zh %}Reddit 投资观察{% else %}Reddit Investment Monitor{% endif %} · {{t(label)}}</title>
+<title>{% if ja %}Reddit 投資モニター{% elif zh %}Reddit 投资观察{% else %}Reddit Investment Monitor{% endif %} · {{t(label)}}</title>
 </head><body><main>
 {% include 'terminal.html' %}
 <nav><a href="#p1">{{t('Watchlist')}}</a><a href="#p2">{{t('Macro')}}</a><a href="#p5">{{t('Price')}}</a><a href="#p6">{{t('Volatility')}}</a><a href="#p7">{{t('Stress test')}}</a><a href="#p8">{{t('Fundamentals')}}</a><a href="#p10">{{t('All symbols')}}</a></nav>
 {% for name,description,columns,data in panels %}
 <article id="p{{loop.index}}">
-<div class="heading"><h2>{{t(name)}}</h2>{% if loop.first %}<input type="search" aria-label="{% if zh %}筛选股票代码{% else %}Filter symbols{% endif %}" id="filter" placeholder="{% if zh %}筛选股票代码{% else %}Filter symbols{% endif %}">{% endif %}</div>
+<div class="heading"><h2>{{t(name)}}</h2>{% if loop.first %}<input type="search" aria-label="{% if ja %}銘柄で絞り込む{% elif zh %}筛选股票代码{% else %}Filter symbols{% endif %}" id="filter" placeholder="{% if ja %}銘柄で絞り込む{% elif zh %}筛选股票代码{% else %}Filter symbols{% endif %}">{% endif %}</div>
 <small>{{t(description)}}</small>
 <div class="scroll"><table>
 <thead><tr>{% for h in columns %}<th>{{t(h)}}</th>{% endfor %}</tr></thead>
 <tbody>{% for row in data %}<tr {% if columns[0]=='Ticker' %}data-symbol="{{row[0]}}"{% endif %}>
 {% for cell in row %}<td>{% if name=='Watchlist' and loop.index==3 %}<span class="bar"><i style="width:{{100*cell/(data|map(attribute=2)|max)}}%"></i></span>{% endif %}{{t(cell)}}</td>{% endfor %}</tr>
-{% else %}<tr><td colspan="{{columns|length}}">{% if zh %}暂无符合条件的样本{% else %}No qualifying observations{% endif %}</td></tr>{% endfor %}</tbody>
+{% else %}<tr><td colspan="{{columns|length}}">{% if ja %}該当するデータがありません{% elif zh %}暂无符合条件的样本{% else %}No qualifying observations{% endif %}</td></tr>{% endfor %}</tbody>
 </table></div></article>
 {% if name=='Assignment scenario' and quotes %}{% include 'assignment.html' %}{% endif %}
 {% endfor %}
-<footer>{% if zh %}仅供研究。讨论量无法证明投资价值，行情缺失时显示横线。{% else %}For research only. Discussion volume cannot establish investment quality. Missing quotes appear as dashes.{% endif %} {% if demo %}<a href="https://github.com/ariesmayol/reddit-investment-monitor">{% if zh %}查看源代码和计算方法{% else %}View the source and methodology{% endif %}</a>{% endif %}</footer>
+<footer>{% if ja %}調査用です。投稿数だけで投資価値は判断できません。相場データの欠損は横線で示します。{% elif zh %}仅供研究。讨论量无法证明投资价值，行情缺失时显示横线。{% else %}For research only. Discussion volume cannot establish investment quality. Missing quotes appear as dashes.{% endif %} {% if demo %}<a href="https://github.com/ariesmayol/reddit-investment-monitor">{% if ja %}ソースコードと計算方法{% elif zh %}查看源代码和计算方法{% else %}View the source and methodology{% endif %}</a>{% endif %}</footer>
 </main>
 <script>
 document.getElementById('filter').oninput=function(){

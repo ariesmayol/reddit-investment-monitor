@@ -1,10 +1,10 @@
 {% set sample = demo|default(false) %}
 {% set watch = panels[0][3] %}
 {% set tape = panels[2][3] %}
-{% macro tr(en,cn) -%}{{cn if zh else en}}{%- endmacro %}
+{% macro tr(en,cn) -%}{{cn if zh else t(en) if ja else en}}{%- endmacro %}
 {% include 'header.html' %}
-<div class="cluster">{% if demo %}<a href="{{'zh.html' if zh else 'index.html'}}">{{tr('Dashboard','返回首页')}}</a>{% endif %}<span class="pill">{{t(label)}}</span><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% include 'language.html' %}<button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
-<div id="stats">{% if zh %}{{stamp[:10]}} · 近 7 天 {{current}} 帖 · 前 7 天 {{previous}} 帖 · {{subs}} 个社区{% if sample %} · 所有行情、帖子和合约均为模拟数据。{% endif %}{% else %}{{stamp}}　·　<strong>{{current}}</strong> posts this week　·　{{previous}} last week　·　{{subs}} communities{% if sample %}　·　All prices, posts and contracts are fictional.{% endif %}{% endif %}</div>
+<div class="cluster">{% if demo %}<a href="{{'ja.html' if ja else 'zh.html' if zh else 'index.html'}}">{{tr('Dashboard','返回首页')}}</a>{% endif %}<span class="pill">{{t(label)}}</span><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% include 'language.html' %}<button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
+<div id="stats">{% if ja %}{{stamp[:10]}} · 直近7日間 {{current}}件 · 前の7日間 {{previous}}件 · {{subs}}コミュニティ{% if sample %} · 相場、投稿、契約はすべて架空です。{% endif %}{% elif zh %}{{stamp[:10]}} · 近 7 天 {{current}} 帖 · 前 7 天 {{previous}} 帖 · {{subs}} 个社区{% if sample %} · 所有行情、帖子和合约均为模拟数据。{% endif %}{% else %}{{stamp}}　·　<strong>{{current}}</strong> posts this week　·　{{previous}} last week　·　{{subs}} communities{% if sample %}　·　All prices, posts and contracts are fictional.{% endif %}{% endif %}</div>
 {% include 'discovery.html' %}
 <div class="tape">{% for series,d,v,m in tape %}<div><small>{{t(series)}}</small><br><strong>{{v}}</strong><span class="{{'down' if m.startswith('-') else 'up' if m.startswith('+') else 'muted'}}">{{m}}</span></div>{% endfor %}</div>
 <div class="terminal">
@@ -49,14 +49,14 @@ function draw(){
  $('metric-breadth').textContent=selected?.dataset.subs||'—';
  for(const field of ['iv','rv'])$('metric-'+field).textContent=Number.isFinite(q?.[field])?(100*q[field]).toFixed(1)+'%':'—';
  $('activeSymbol').textContent=active||'—';$('last').textContent=q?.price?'$'+q.price.toFixed(2):'';
- $('chg').textContent=Number.isFinite(q?.change)?pct(q.change)+'{% if zh %} · 5 日{% else %} · 5D{% endif %}':'';
+ $('chg').textContent=Number.isFinite(q?.change)?pct(q.change)+'{% if ja %} · 5営業日{% elif zh %} · 5 日{% else %} · 5D{% endif %}':'';
  $('chg').className=q?.change<0?'down':'up';
  $('asof').textContent=q?.close? q.close+' · USD · {{tr("Close","收盘")}}':'';
  if($('tv')&&active){$('tv').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(active);$('tv').hidden=false}
  $('readout').textContent='';
  if(!lib||bars.length<2){host.textContent='{{tr("No usable price history","暂无可用历史行情")}}';return}
  const up=css('up'),down=css('down'),grid=css('edge');
- chart=lib.createChart(host,{autoSize:true,localization:{locale:'{{"zh-CN" if zh else "en-US"}}'},layout:{background:{color:css('surface')},textColor:css('dim'),fontSize:11,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.26}},timeScale:{borderColor:grid,fixLeftEdge:true,fixRightEdge:true,minBarSpacing:1},handleScroll:{vertTouchDrag:false,mouseWheel:false},handleScale:{mouseWheel:false},crosshair:{mode:lib.CrosshairMode.Normal}});
+ chart=lib.createChart(host,{autoSize:true,localization:{locale:'{{"ja-JP" if ja else "zh-CN" if zh else "en-US"}}'},layout:{background:{color:css('surface')},textColor:css('dim'),fontSize:11,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.26}},timeScale:{borderColor:grid,fixLeftEdge:true,fixRightEdge:true,minBarSpacing:1},handleScroll:{vertTouchDrag:false,mouseWheel:false},handleScale:{mouseWheel:false},crosshair:{mode:lib.CrosshairMode.Normal}});
  const s=kind==='candle'?chart.addSeries(lib.CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false}):chart.addSeries(lib.AreaSeries,{lineColor:up,topColor:up+'50',bottomColor:up+'00',lineWidth:2});
  s.setData(kind==='candle'?bars:bars.map(b=>({time:b.time,value:b.close})));
  const v=chart.addSeries(lib.HistogramSeries,{priceScaleId:'volume',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
@@ -65,7 +65,7 @@ function draw(){
  if(showMA){
  const ma=chart.addSeries(lib.LineSeries,{color:css('amber'),lineWidth:2,lastValueVisible:false,priceLineVisible:false});
  ma.setData(bars.slice(19).map((b,i)=>({time:b.time,value:bars.slice(i,i+20).reduce((sum,x)=>sum+x.close,0)/20})))}
- function read(b){$('readout').textContent=b.time+'{% if zh %}   开 {% else %}   O {% endif %}'+b.open.toFixed(2)+'{% if zh %}   高 {% else %}   H {% endif %}'+b.high.toFixed(2)+'{% if zh %}   低 {% else %}   L {% endif %}'+b.low.toFixed(2)+'{% if zh %}   收 {% else %}   C {% endif %}'+b.close.toFixed(2)+'{% if zh %}   成交量 {% else %}   Vol {% endif %}'+b.volume.toLocaleString('en-US')}
+ function read(b){$('readout').textContent=b.time+'{% if ja %}   始値 {% elif zh %}   开 {% else %}   O {% endif %}'+b.open.toFixed(2)+'{% if ja %}   高値 {% elif zh %}   高 {% else %}   H {% endif %}'+b.high.toFixed(2)+'{% if ja %}   安値 {% elif zh %}   低 {% else %}   L {% endif %}'+b.low.toFixed(2)+'{% if ja %}   終値 {% elif zh %}   收 {% else %}   C {% endif %}'+b.close.toFixed(2)+'{% if ja %}   出来高 {% elif zh %}   成交量 {% else %}   Vol {% endif %}'+b.volume.toLocaleString('en-US')}
  read(bars.at(-1));chart.subscribeCrosshairMove(p=>read(bars[p.logical]||bars.at(-1)));
  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-days)-.5,to:bars.length-.5})
 }

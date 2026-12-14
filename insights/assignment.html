@@ -1,12 +1,12 @@
-<article><h2>{% if zh %}压力测试计算器{% else %}Stress calculator{% endif %}</h2>
-<small>{% if zh %}可在下方修改合约。同一代码的已有持股只填一次。输入仅保留在此标签页，刷新或切换语言时重置。{% else %}Edit the contracts below. Existing shares count once per ticker. Inputs stay in this tab and reset on reload.{% endif %}</small>
-<p>{% if zh %}可用现金 ${% else %}Available cash ${% endif %} <input id="cash" type="number" min="0" step="any" placeholder="{% if zh %}选填{% else %}optional{% endif %}"> &nbsp; {% if zh %}假设跌幅 %{% else %}Decline %{% endif %} <input id="drop" type="number" value="20" min="0" max="100" step="any"></p>
+<article><h2>{% if ja %}ストレステスト計算機{% elif zh %}压力测试计算器{% else %}Stress calculator{% endif %}</h2>
+<small>{% if ja %}契約条件を変更できます。同一銘柄の保有株数は1回だけ入力してください。入力値はこのタブ内でのみ保持され、再読み込みや言語の切り替えで消えます。{% elif zh %}可在下方修改合约。同一代码的已有持股只填一次。输入仅保留在此标签页，刷新或切换语言时重置。{% else %}Edit the contracts below. Existing shares count once per ticker. Inputs stay in this tab and reset on reload.{% endif %}</small>
+<p>{% if ja %}利用可能な現金 ${% elif zh %}可用现金 ${% else %}Available cash ${% endif %} <input id="cash" type="number" min="0" step="any" placeholder="{% if ja %}任意{% elif zh %}选填{% else %}optional{% endif %}"> &nbsp; {% if ja %}想定下落率 %{% elif zh %}假设跌幅 %{% else %}Decline %{% endif %} <input id="drop" type="number" value="20" min="0" max="100" step="any"></p>
 <div class="scroll"><table><thead><tr>{% for label in ['Ticker','Close','Held','Puts','Strike','Premium','Shares after','Cash needed','Action'] %}<th>{{t(label)}}</th>{% endfor %}</tr></thead>
 <tbody id="lots">{% for q in quotes if q.price is defined %}<tr><td>{{q.ticker}}</td><td>{{'%.2f'|format(q.price)}}</td>
 {% for val in [0,1 if q.strike is defined else 0,q.strike|default(0),q.mid|default(0)] %}<td><input type="number" min="0" step="{{1 if loop.index==2 else 'any'}}" value="{{val}}" aria-label="{{q.ticker}} {{t(['Held','Puts','Strike','Premium'][loop.index0])}}"></td>{% endfor %}
-<td></td><td></td><td><button type="button" class="copy">{% if zh %}新增一组{% else %}Add lot{% endif %}</button></td></tr>{% endfor %}</tbody></table></div>
+<td></td><td></td><td><button type="button" class="copy">{% if ja %}行を追加{% elif zh %}新增一组{% else %}Add lot{% endif %}</button></td></tr>{% endfor %}</tbody></table></div>
 <p id="risk" aria-live="polite"></p>
-<small>{% if zh %}即使压力情景下的股价仍高于行权价，也假设全部被行权。盈亏包括现有持股的价格变化。可用现金应包含预留资金和已收权利金。{% else %}Assumes assignment even when the stressed price remains above strike. P/L includes the stock move on existing shares. Include reserved cash and premiums already received in available cash.{% endif %}</small>
+<small>{% if ja %}下落後の株価が権利行使価格を上回る場合も、全契約の割り当てを想定します。損益には保有株の価格変動を含みます。現金には確保済みの資金と受取プレミアムを含めてください。{% elif zh %}即使压力情景下的股价仍高于行权价，也假设全部被行权。盈亏包括现有持股的价格变化。可用现金应包含预留资金和已收权利金。{% else %}Assumes assignment even when the stressed price remains above strike. P/L includes the stock move on existing shares. Include reserved cash and premiums already received in available cash.{% endif %}</small>
 </article>
 <script>
 const byId=id=>document.getElementById(id);
@@ -23,8 +23,8 @@ function recalc(){
  row.cells[6].textContent=shares+held;row.cells[7].textContent=money(amt)
  }
  const balance=Number(byId('cash').value)-need;
- byId('risk').textContent=bad?'{% if zh %}合约数须为整数，权利金须低于行权价。{% else %}Use whole contract counts and a premium below strike.{% endif %}':
- '{% if zh %}所需现金 {% else %}Required {% endif %}'+money(need)+(byId('cash').value===''?'':(balance<0?'{% if zh %} · 资金缺口 {% else %} · Shortfall {% endif %}':'{% if zh %} · 剩余现金 {% else %} · Remaining {% endif %}')+money(Math.abs(balance)))+'{% if zh %} · 压力情景盈亏 {% else %} · Stress P/L {% endif %}'+money(pnl)
+ byId('risk').textContent=bad?'{% if ja %}枚数は整数、プレミアムは権利行使価格未満にしてください。{% elif zh %}合约数须为整数，权利金须低于行权价。{% else %}Use whole contract counts and a premium below strike.{% endif %}':
+ '{% if ja %}必要資金 {% elif zh %}所需现金 {% else %}Required {% endif %}'+money(need)+(byId('cash').value===''?'':(balance<0?'{% if ja %} · 不足額 {% elif zh %} · 资金缺口 {% else %} · Shortfall {% endif %}':'{% if ja %} · 残額 {% elif zh %} · 剩余现金 {% else %} · Remaining {% endif %}')+money(Math.abs(balance)))+'{% if ja %} · 想定損益 {% elif zh %} · 压力情景盈亏 {% else %} · Stress P/L {% endif %}'+money(pnl)
 }
 byId('lots').onclick=e=>{if(e.target.className!=='copy')return;const row=e.target.closest('tr'),copy=row.cloneNode(true);copy.querySelector('input').value=0;copy.querySelectorAll('input')[1].value=0;row.after(copy);recalc()};
 for(const id of ['lots','cash','drop'])byId(id).oninput=recalc;recalc()

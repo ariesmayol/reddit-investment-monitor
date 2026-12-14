@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 
 from monitor.discovery import discovery, features, reading, unique, CN
+from monitor.locale_ja import translate as ja_translate
 from monitor.radar import classify
 from monitor.ticker_extractor import extract_tickers
 
@@ -59,10 +60,14 @@ def collect(posts, sub, now, symbols, phrase):
     return rows, False
 
 
-def analyze(rows, scope, ticker, topic, links, zh, limit, demo):
+def analyze(rows, scope, ticker, topic, links, lang, limit, demo):
+    zh, ja = lang == "zh", lang == "ja"
     recent, prior = ([p for p in rows if start <= p["age"] < start + 7] for start in (0, 7))
     now, old = list(unique(recent)), list(unique(prior))
-    result = discovery(recent, prior, scope, zh=zh, demo=demo or not links)
+    result = discovery(
+        recent, prior, scope, zh=zh, demo=demo or not links,
+        translate=ja_translate if ja else (lambda value: value),
+    )
     def matches(p):
         return p["match"] and (not ticker or ticker in p["tickers"])
     def counts(items):
@@ -81,7 +86,7 @@ def analyze(rows, scope, ticker, topic, links, zh, limit, demo):
     candidates = reading(focus)[:limit]
     result["cards"][3]["rows"] = [
         ([", ".join(p["tickers"]), p["sub"], f'{p["words"]} / {p["replies"]}',
-          " · ".join(CN.get(c, c) if zh else c for c in p["evidence"])],
+          " · ".join(CN.get(c, c) if zh else ja_translate(c) if ja else c for c in p["evidence"])],
          "https://www.reddit.com/comments/" + p["id"] if links and not demo else "")
         for p in candidates]
     return result
@@ -90,20 +95,21 @@ def analyze(rows, scope, ticker, topic, links, zh, limit, demo):
 def html_report(data):
     def safe(value):
         return escape(str(value))
-    title = "Reddit 投资观察" if data["lang"] == "zh" else "Reddit Investment Monitor"
-    parts = ['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+    lang = data["lang"]
+    title = "Reddit 投資モニター" if lang == "ja" else "Reddit 投资观察" if lang == "zh" else "Reddit Investment Monitor"
+    parts = [f'<!doctype html><html lang="{"ja" if lang == "ja" else "zh-CN" if lang == "zh" else "en"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
              f'<title>{title}</title><style>body{{max-width:1050px;margin:auto;padding:22px;background:#0a111b;color:#ecf3fa;font:15px/1.6 system-ui}}section{{background:#132131;padding:18px;border-radius:14px;margin:14px 0;overflow:auto}}a,h2{{color:#62e4bf}}table{{width:100%;text-align:left}}th,td{{padding:8px;border-bottom:1px solid #324357}}small{{color:#b8cadb}}</style>',
              f'<h1>{title}</h1>', safe(data["source"]), ' · ', safe(data["timestamp"]), '<p>', safe(data["warning"]), '</p>']
     f = data["focus"]
     parts.append('<section><h2>'+safe(f["ticker"] or "")+' '+safe(f["topic"] or "")+'</h2>')
-    parts.append('前 7 天 → 近 7 天' if data["lang"] == "zh" else 'Previous 7 days → latest 7 days')
+    parts.append('前の7日間 → 直近7日間' if lang == "ja" else '前 7 天 → 近 7 天' if lang == "zh" else 'Previous 7 days → latest 7 days')
     for sub, (a, b) in f["by_community"].items():
         parts.append(f'<p>r/{safe(sub)} · {a} → {b}</p>')
-    for name, field in [("相关代码" if data["lang"] == "zh" else "Ticker mentions", "top_mentions"),
-                        ("相关主题" if data["lang"] == "zh" else "Themes", "topic_counts")]:
+    for name, field in [("関連銘柄" if lang == "ja" else "相关代码" if lang == "zh" else "Ticker mentions", "top_mentions"),
+                        ("関連テーマ" if lang == "ja" else "相关主题" if lang == "zh" else "Themes", "topic_counts")]:
         parts.append("<p>" + name + " · " + ", ".join(safe(k) + " (" + str(v) + ")" for k,v in data[field]) + "</p>")
     parts.append('</section>')
-    parts.append("前三张表为全样本对照，原帖按筛选条件列出。" if data["lang"] == "zh" else "First three tables cover the full sample. The shortlist uses your filters.")
+    parts.append("最初の3つの表は全サンプルの比較、候補一覧は絞り込み条件を適用しています。" if lang == "ja" else "前三张表为全样本对照，原帖按筛选条件列出。" if lang == "zh" else "First three tables cover the full sample. The shortlist uses your filters.")
     for card in data["cards"]:
         parts.append('<section><h2>'+safe(card["title"])+'</h2><small>'+safe(card["note"])+'</small><table><tr>')
         parts.extend('<th>'+safe(c)+'</th>' for c in card["columns"])
@@ -130,7 +136,7 @@ def main():
     parser.add_argument("--topic", default="")
     parser.add_argument("--post-limit", type=int, default=500)
     parser.add_argument("--limit", type=int, default=10)
-    parser.add_argument("--lang", choices=["en", "zh"], default="en")
+    parser.add_argument("--lang", choices=["en", "zh", "ja"], default="en")
     parser.add_argument("--links", action="store_true")
     parser.add_argument("--env-file", type=Path, default=DEFAULT_ENV)
     parser.add_argument("--html", type=Path)
@@ -166,7 +172,7 @@ def main():
         scope[sub] = complete
     if not rows:
         raise SystemExit("No eligible posts returned. Check access, coverage and the date window.")
-    result = analyze(rows, scope, a.ticker, a.topic, a.links, a.lang == "zh", a.limit, a.demo)
+    result = analyze(rows, scope, a.ticker, a.topic, a.links, a.lang, a.limit, a.demo)
     result.update(source="SIMULATED" if a.demo else "Reddit API", timestamp=stamp.isoformat(), lang=a.lang)
     if a.html:
         os.umask(0o077)
