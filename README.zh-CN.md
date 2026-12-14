@@ -10,7 +10,7 @@
 
 **[打开中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html)** · [中文离线模拟](https://ariesmayol.github.io/reddit-investment-monitor/sandbox-zh.html) · [英文示例报告](docs/demo.md) · [创建私有副本](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
-[快速开始](#快速开始) · [看板解读](#看板解读) · [私有部署](#私有部署) · [常见问题](#常见问题) · [参与贡献](#参与贡献) · [许可证](#许可证)
+[快速开始](#快速开始) · [看板解读](#看板解读) · [私有部署](#私有部署) · [大模型设置](#大模型设置) · [常见问题](#常见问题) · [参与贡献](#参与贡献) · [许可证](#许可证)
 
 ## 选择使用方式
 
@@ -86,9 +86,27 @@ uv run --frozen python -m insights demo
 
 1. [使用模板创建仓库](https://github.com/ariesmayol/reddit-investment-monitor/generate)，选择 **Private**，保留默认分支 `main` 并启用 Actions。
 2. 打开 **Settings → Secrets and variables → Actions**。将上述三个 Reddit 配置分别添加为仓库 **Secrets**。在 **Variables** 中创建 `ENABLE_LIVE`，值设为 `true`。
-3. 打开 **Actions → Private monitor → Run workflow** 手动试跑。成功后下载 `private-report`，附件保留一天，包含 `index.html`、`report.md` 和 `tickers.csv`。如需完整中文 HTML，请使用上面的本地命令生成。
+3. 打开 **Actions → Private monitor → Run workflow** 手动试跑。成功后下载 `private-report`，附件保留一天，包含 `index.html`、`zh.html`、`report.md` 和 `tickers.csv`。
 
 [定时工作流](.github/workflows/live.yml)计划每天 UTC 23:30 运行，即北京时间次日 07:30。工作流只有仓库读取权限，不会提交报告。将 `ENABLE_LIVE` 改为 `false` 即可停止采集。启用前请确认远程处理权限和 Actions 用量费用。
+
+## 大模型设置
+
+默认关闭，四个发现模块和市场计算均可独立运行。在看板的「大模型 API 设置」中填写非敏感参数，勾选任务并复制到本地 `.env`。密钥仅在本地文件或 GitHub Actions Secrets 中填写。页面本身不保存配置，不发模型请求。
+
+| 设置 | 含义 |
+| --- | --- |
+| LLM_ENABLED | 设为 true 才启用 |
+| LLM_BASE_URL | 兼容 Chat Completions 的 HTTPS 根地址，通常以 /v1 结尾。不要附带 /chat/completions 或密钥 |
+| LLM_MODEL | 服务商提供的模型 ID |
+| LLM_API_KEY | 远程接口必填。仅本机服务可留空，如 http://localhost:11434/v1 |
+| LLM_LANGUAGE | zh 或 en，一次运行只生成一种语言 |
+| LLM_MAX_TOKENS | 输出上限 128–2000，默认 600，不限制输入用量 |
+| LLM_MODULES | 逗号分隔。brief 根据热度与社区变化写摘要，themes 归纳主题，questions 基于前三张表提出核查问题 |
+
+GitHub Actions 中把 LLM_API_KEY 存为 Secret，其余同名设置存为 Variables。托管运行器上的 localhost 指向运行器自身。配置后手动运行 Private monitor 或等待定时刷新。本地执行 `uv run --frozen python -m insights live` 生成报告。简报仅出现在私有 HTML 中，两个语言版本共享同一份模型输出。公开演示不会读取模型密钥或调用模型。
+
+每次最多发一次请求，只提供选中任务需要的汇总表、两期总数和覆盖提示，不发送原文、评论、作者、链接或深度原帖清单。只在授权允许第三方处理时启用。服务商可能计费，失败时保留统计结果。模型无法仅凭计数判断多空或总结原帖，请核对原始证据。
 
 ## 常见问题
 

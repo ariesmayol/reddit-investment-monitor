@@ -10,6 +10,7 @@
 .discover small{line-height:1.4;display:block}
 @media(max-width:960px){.discover{grid-template-columns:minmax(0,1fr)}}
 </style>
+{% include 'llm.html' %}
 <div class="row" style="margin-top:18px"><strong>{{'Reddit 讨论变化' if zh else 'Reddit discovery'}}</strong>
 {% if demo|default(false) %}<span class="pill">{{'模拟数据 · 不含真实帖子' if zh else 'Simulated · No real posts'}}</span>{% endif %}</div>
 <small>{{'前 7 天 → 近 7 天 · 各期去重篇数' if zh else 'Previous 7 days → latest 7 days · Distinct stories'}} {{signals.sizes[0]}} → {{signals.sizes[1]}}</small>

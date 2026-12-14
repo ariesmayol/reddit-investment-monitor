@@ -1,3 +1,4 @@
+from .llm import commentary
 from .discovery import discovery
 from .locale_zh import translate
 import csv
@@ -101,6 +102,7 @@ def render(payload, output, demo):
         undefined=StrictUndefined,
     )
     context = dict(
+        briefing=commentary(signals, demo=demo),
         chart_library=env.loader.get_source(env, "vendor/chart.js")[0],
         chart_notice=env.loader.get_source(env, "vendor/NOTICE")[0],
         chart_license=env.loader.get_source(env, "vendor/LICENSE")[0],

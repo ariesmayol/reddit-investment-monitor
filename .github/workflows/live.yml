@@ -22,6 +22,13 @@ jobs:
       - run: python -m insights live
         env:
           PRIVATE_RUN: 'true'
+          LLM_ENABLED: ${{ vars.LLM_ENABLED }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_LANGUAGE: ${{ vars.LLM_LANGUAGE }}
+          LLM_MAX_TOKENS: ${{ vars.LLM_MAX_TOKENS }}
+          LLM_MODULES: ${{ vars.LLM_MODULES }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
           REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
           REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT }}
@@ -32,5 +39,6 @@ jobs:
           if-no-files-found: error
           path: |
             build/live/index.html
+            build/live/zh.html
             build/live/tickers.csv
             build/live/report.md

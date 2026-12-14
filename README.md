@@ -10,7 +10,7 @@ Find tickers gaining attention on Reddit, see which communities picked them up, 
 
 **[Open the dashboard](https://ariesmayol.github.io/reddit-investment-monitor/)** · [中文看板](https://ariesmayol.github.io/reddit-investment-monitor/zh.html) · [Offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) · [Sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
-[Quick start](#quick-start) · [Method](#how-to-read-the-dashboard) · [Private setup](#private-setup) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [License](#license)
+[Quick start](#quick-start) · [Method](#how-to-read-the-dashboard) · [Private setup](#private-setup) · [LLM settings](#optional-llm-brief) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [License](#license)
 
 ## Choose a mode
 
@@ -86,9 +86,24 @@ Review the [Reddit Data API Wiki](https://support.reddithelp.com/hc/en-us/articl
 
 1. [Use the template](https://github.com/ariesmayol/reddit-investment-monitor/generate), choose **Private**, keep `main` as the default branch and enable Actions.
 2. Under **Settings → Secrets and variables → Actions**, add the three Reddit settings as repository **secrets**. Create the **variable** `ENABLE_LIVE` with value `true`.
-3. Run **Actions → Private monitor → Run workflow**. Download `private-report` from a successful run. The one-day artifact contains `index.html`, `report.md` and `tickers.csv`. Run locally for the Chinese HTML.
+3. Run **Actions → Private monitor → Run workflow**. Download `private-report` from a successful run. The one-day artifact contains `index.html`, `zh.html`, `report.md` and `tickers.csv`.
 
 The [workflow](.github/workflows/live.yml) is scheduled for 23:30 UTC daily (07:30 the next day in Beijing). It has read-only repository access and never commits reports. Disable `ENABLE_LIVE` to stop collection. Check your data permissions and Actions costs before enabling remote runs.
+
+## Optional LLM brief
+
+The four discovery panels and market calculations run without a model. Expand **LLM API settings** on the dashboard to generate non-secret settings. The browser never calls a model. Paste the output into your local `.env` or create matching Actions variables in a private copy. Store `LLM_API_KEY` separately in `.env` or an Actions secret. Never paste credentials into the page.
+
+| Setting | Value |
+| --- | --- |
+| `LLM_ENABLED` | Defaults to `false`. Set to `true` only with permission to process the aggregates |
+| `LLM_BASE_URL` | HTTPS [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) base URL, without `/chat/completions`. A local server can use `http://localhost:11434/v1` without a key |
+| `LLM_MODEL` | Model ID supplied by your provider |
+| `LLM_LANGUAGE` | `zh` or `en`. Both HTML files share the same generated text |
+| `LLM_MAX_TOKENS` | Output limit, 128–2000, default 600. Input tokens are separate |
+| `LLM_MODULES` | Comma-separated `brief` for attention and reach, `themes` for narrative changes, `questions` for verification prompts using all three tables |
+
+Regenerate the private report to apply. The live build makes at most one model request, using selected aggregate tables, window totals and coverage warnings. It excludes individual posts, comments, usernames, links, the shortlist and private holdings. The result appears only in private HTML. A failed request leaves Python output available. The demo never uses credentials. Provider charges may apply. On hosted Actions runners, localhost refers to the runner.
 
 ## Troubleshooting
 

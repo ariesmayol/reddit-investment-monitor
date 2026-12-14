@@ -80,6 +80,65 @@ details{margin-top:10px;color:var(--dim);font-size:12px}summary{cursor:pointer}p
 .discover small{line-height:1.4;display:block}
 @media(max-width:960px){.discover{grid-template-columns:minmax(0,1fr)}}
 </style>
+
+
+
+<details id="llm-settings">
+<summary>LLM API settings · Configuration only</summary>
+<style>
+#llm-settings{font-size:13px;margin:12px 0;color:var(--dim)}
+#llm-settings summary{color:var(--up);font-weight:600}
+#llm-settings .panel{margin-top:10px}
+#llm-settings label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#llm-settings .row{justify-content:flex-start;margin:12px 0}
+#llm-settings input[type=url]{width:260px}
+#llm-settings pre{padding:12px;background:var(--bg);color:var(--ink);border-radius:8px}
+</style>
+<div class="panel">
+<p>Generate settings for a private Python run. This page never calls a model or saves credentials.</p>
+<p>One optional request per report sends aggregate counts, symbols, community names and topic labels. No post text, links or shortlist. Only enable with permission. Provider fees may apply.</p>
+<div class="row">
+<label><input type="checkbox" id="aiOn">Enable in generated configuration</label>
+<label>API base URL<input type="url" autocomplete="off" id="aiBase" value="https://api.openai.com/v1"></label>
+<label>Model ID<input id="aiModel" autocomplete="off" placeholder="Provider model ID"></label>
+<label>Output language<select id="aiLang"><option value="zh" >简体中文</option><option value="en" selected>English</option></select></label>
+<label>Output token limit<input id="aiLimit" type="number" min="128" max="2000" value="600"></label>
+</div>
+<div class="row">
+
+<label><input type="checkbox" class="aiTask" value="brief" checked>Weekly changes</label>
+
+<label><input type="checkbox" class="aiTask" value="themes" checked>Rising themes</label>
+
+<label><input type="checkbox" class="aiTask" value="questions" checked>Research questions</label>
+
+</div>
+<small>Use a Chat Completions base URL without /chat/completions. For a local service try http://localhost:11434/v1.</small>
+<pre id="aiConfig" aria-live="polite"></pre>
+<button type="button" id="aiCopy">Copy settings</button>
+<p>Paste into your local .env or set the matching GitHub Actions variables. Store LLM_API_KEY separately in .env or Actions Secrets. Never paste a key here. Regenerate the private report to apply.</p>
+</div>
+</details>
+<script>
+(()=>{
+ const get=id=>document.getElementById(id), box=get('llm-settings'), out=get('aiConfig'), copy=get('aiCopy');
+ const label=copy.textContent;
+ function update(){
+   const url=get('aiBase').value.trim().replace(/\/+$/,''), model=get('aiModel').value.trim(), limit=get('aiLimit');
+   const tasks=[...box.querySelectorAll('.aiTask:checked')].map(i=>i.value);
+   const valid=/^(https:\/\/[a-z0-9._-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[a-z0-9._-]+)*$/i.test(url)
+     && !url.endsWith('/chat/completions') && /^[A-Za-z0-9._:/-]{1,160}$/.test(model)
+     && limit.value && limit.checkValidity() && tasks.length;
+   copy.disabled=!valid;copy.textContent=label;
+   out.textContent=valid?['LLM_ENABLED='+get('aiOn').checked,'LLM_BASE_URL='+url,'LLM_MODEL='+model,
+     'LLM_LANGUAGE='+get('aiLang').value,'LLM_MAX_TOKENS='+limit.valueAsNumber,'LLM_MODULES='+tasks.join(',')].join('\n')
+     :'Enter a valid base URL, model ID, 128–2000 tokens and at least one task.';
+ }
+ box.addEventListener('input',update);update();
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents(out);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);copy.textContent='Copy selected text manually'}};
+})();
+</script>
 <div class="row" style="margin-top:18px"><strong>Reddit discovery</strong>
 <span class="pill">Simulated · No real posts</span></div>
 <small>Previous 7 days → latest 7 days · Distinct stories 79 → 99</small>

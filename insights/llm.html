@@ -1,0 +1,63 @@
+{% macro say(en,cn) -%}{{cn if zh else en}}{%- endmacro %}
+{% set ai = briefing|default({'state':'demo'}) %}
+{% if ai.state == 'ready' %}
+<section class="panel" style="margin:14px 0">
+<div class="row"><strong>{{say('AI research brief','AI 研究简报')}}</strong><small>{% if ai.tokens is not none %}{{ai.tokens}} tokens · {% endif %}{{say('Generated from aggregate counts. Verify before use.','仅依据汇总数据生成，请核实。')}}</small></div>
+<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px">{{ai.text}}</div>
+{% if ai.truncated %}<small>{{say('Response truncated','输出已截断')}}</small>{% endif %}
+</section>
+{% elif ai.state in ['config','error','empty'] %}
+<p style="color:var(--amber)">AI · {% if ai.state=='config' %}{{say('Check your model configuration.','请检查模型配置。')}}{% elif ai.state=='empty' %}{{say('No eligible data. Request skipped.','无符合条件的汇总数据，已跳过请求。')}}{% else %}{{say('Model unavailable. Python results are intact.','模型请求失败，已保留 Python 分析结果。')}}{% endif %}</p>
+{% endif %}
+<details id="llm-settings">
+<summary>{{say('LLM API settings','大模型 API 设置')}} · {{say('Configuration only','仅生成配置') if ai.state=='demo' else say('Off','已关闭') if ai.state=='off' else say('Private run','私有运行')}}</summary>
+<style>
+#llm-settings{font-size:13px;margin:12px 0;color:var(--dim)}
+#llm-settings summary{color:var(--up);font-weight:600}
+#llm-settings .panel{margin-top:10px}
+#llm-settings label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#llm-settings .row{justify-content:flex-start;margin:12px 0}
+#llm-settings input[type=url]{width:260px}
+#llm-settings pre{padding:12px;background:var(--bg);color:var(--ink);border-radius:8px}
+</style>
+<div class="panel">
+<p>{{say('Generate settings for a private Python run. This page never calls a model or saves credentials.','这里生成私有 Python 任务的设置。网页不会调用模型或保存凭据。')}}</p>
+<p>{{say('One optional request per report sends aggregate counts, symbols, community names and topic labels. No post text, links or shortlist. Only enable with permission. Provider fees may apply.','每份报告最多请求一次，仅发送汇总统计、代码、社区名和主题标签，不发送帖子正文、原帖链接或候选清单。确认授权后启用，服务商可能收费。')}}</p>
+<div class="row">
+<label><input type="checkbox" id="aiOn">{{say('Enable in generated configuration','在生成的配置中启用')}}</label>
+<label>{{say('API base URL','接口根地址')}}<input type="url" autocomplete="off" id="aiBase" value="https://api.openai.com/v1"></label>
+<label>{{say('Model ID','模型 ID')}}<input id="aiModel" autocomplete="off" placeholder="{{say('Provider model ID','填写服务商模型 ID')}}"></label>
+<label>{{say('Output language','输出语言')}}<select id="aiLang"><option value="zh" {% if zh %}selected{% endif %}>简体中文</option><option value="en" {% if not zh %}selected{% endif %}>English</option></select></label>
+<label>{{say('Output token limit','输出 Token 上限')}}<input id="aiLimit" type="number" min="128" max="2000" value="600"></label>
+</div>
+<div class="row">
+{% for key,en,cn in [('brief','Weekly changes','本周变化'),('themes','Rising themes','升温叙事'),('questions','Research questions','核查问题')] %}
+<label><input type="checkbox" class="aiTask" value="{{key}}" checked>{{say(en,cn)}}</label>
+{% endfor %}
+</div>
+<small>{{say('Use a Chat Completions base URL without /chat/completions. For a local service try http://localhost:11434/v1.','填写兼容 Chat Completions 的根地址，不含 /chat/completions。本地服务可填 http://localhost:11434/v1。')}}</small>
+<pre id="aiConfig" aria-live="polite"></pre>
+<button type="button" id="aiCopy">{{say('Copy settings','复制设置')}}</button>
+<p>{{say('Paste into your local .env or set the matching GitHub Actions variables. Store LLM_API_KEY separately in .env or Actions Secrets. Never paste a key here. Regenerate the private report to apply.','复制到本地 .env 或逐项设置为 GitHub Actions 变量。LLM_API_KEY 单独存入 .env 或 Actions Secrets，切勿粘贴到网页。下次生成私有报告时生效。')}}</p>
+</div>
+</details>
+<script>
+(()=>{
+ const get=id=>document.getElementById(id), box=get('llm-settings'), out=get('aiConfig'), copy=get('aiCopy');
+ const label=copy.textContent;
+ function update(){
+   const url=get('aiBase').value.trim().replace(/\/+$/,''), model=get('aiModel').value.trim(), limit=get('aiLimit');
+   const tasks=[...box.querySelectorAll('.aiTask:checked')].map(i=>i.value);
+   const valid=/^(https:\/\/[a-z0-9._-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[a-z0-9._-]+)*$/i.test(url)
+     && !url.endsWith('/chat/completions') && /^[A-Za-z0-9._:/-]{1,160}$/.test(model)
+     && limit.value && limit.checkValidity() && tasks.length;
+   copy.disabled=!valid;copy.textContent=label;
+   out.textContent=valid?['LLM_ENABLED='+get('aiOn').checked,'LLM_BASE_URL='+url,'LLM_MODEL='+model,
+     'LLM_LANGUAGE='+get('aiLang').value,'LLM_MAX_TOKENS='+limit.valueAsNumber,'LLM_MODULES='+tasks.join(',')].join('\n')
+     :'{{say("Enter a valid base URL, model ID, 128–2000 tokens and at least one task.","请填写有效根地址、模型 ID、128–2000 的输出上限，并选择至少一项任务。")}}';
+ }
+ box.addEventListener('input',update);update();
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='{{say("Copied","已复制")}}'}
+ catch{const range=document.createRange();range.selectNodeContents(out);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);copy.textContent='{{say("Copy selected text manually","请手动复制选中内容")}}'}};
+})();
+</script>
