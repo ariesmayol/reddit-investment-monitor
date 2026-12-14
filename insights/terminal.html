@@ -4,7 +4,7 @@
 {% set tape = modules[2][3] if zh else panels[2][3] %}
 {% macro tr(en,cn) -%}{{cn if zh else en}}{%- endmacro %}
 {% include 'header.html' %}
-<div class="cluster"><span class="pill">{{tr(label|default('Private snapshot'),'私有快照 · 延迟行情')}}</span><button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
+<div class="cluster"><span class="pill">{{tr(label|default('Private snapshot'),'私有快照 · 延迟行情')}}</span><a href="https://github.com/ariesmayol/reddit-investment-monitor" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
 <div id="stats">{% if zh %}{{header}}{% else %}{{stamp}}　·　<strong>{{current}}</strong> posts this week　·　{{previous}} last week　·　{{subs}} communities{% if sample %}　·　All prices, posts and contracts are fictional.{% endif %}{% endif %}</div>
 {% include 'discovery.html' %}
 <div class="tape">{% for t,d,v,m in tape %}<div><small>{{t}}</small><br><strong>{{v}}</strong><span class="{{'down' if m.startswith('-') else 'up' if m.startswith('+') else 'muted'}}">{{m}}</span></div>{% endfor %}</div>
