@@ -6,6 +6,7 @@
 {% include 'header.html' %}
 <div class="cluster"><span class="pill">{{tr(label|default('Private snapshot'),'私有快照 · 延迟行情')}}</span><button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
 <div id="stats">{% if zh %}{{header}}{% else %}{{stamp}}　·　<strong>{{current}}</strong> posts this week　·　{{previous}} last week　·　{{subs}} communities{% if sample %}　·　All prices, posts and contracts are fictional.{% endif %}{% endif %}</div>
+{% include 'discovery.html' %}
 <div class="tape">{% for t,d,v,m in tape %}<div><small>{{t}}</small><br><strong>{{v}}</strong><span class="{{'down' if m.startswith('-') else 'up' if m.startswith('+') else 'muted'}}">{{m}}</span></div>{% endfor %}</div>
 <div class="terminal">
 <div class="panel"><div class="row"><div class="cluster"><span id="activeSymbol">—</span><span id="last"></span><span id="chg"></span></div>

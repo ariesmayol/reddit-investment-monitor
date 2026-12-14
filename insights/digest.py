@@ -1,3 +1,4 @@
+from .discovery import discovery
 import csv
 from collections import Counter
 from pathlib import Path
@@ -68,6 +69,19 @@ def render(payload, output, demo):
         "Attention counts measure mentions. The estimates are for research only.",
         "",
     ]
+    signals = discovery(recent, prior, scope, demo=demo)
+    if signals["warning"]:
+        md += [signals["warning"], ""]
+    md += ["Previous 7 days → latest 7 days · Distinct stories %s → %s" % signals["sizes"], ""]
+    for card in signals["cards"]:
+        cols = card["columns"]
+        md += ["## " + card["title"], "", card["note"], ""]
+        if not card["rows"]:
+            md += ["No qualifying observations.", ""]
+            continue
+        md += [" | ".join(cols), " | ".join(["---"] * len(cols))]
+        md.extend(" | ".join(map(str, cells)) for cells, _ in card["rows"])
+        md.append("")
     for name, note, cols, data in panels:
         md += [
             "## " + name,
@@ -89,6 +103,7 @@ def render(payload, output, demo):
         chart_library=env.loader.get_source(env, "vendor/chart.js")[0],
         chart_notice=env.loader.get_source(env, "vendor/NOTICE")[0],
         chart_license=env.loader.get_source(env, "vendor/LICENSE")[0],
+        signals=signals,
         panels=panels,
         quotes=quotes,
         stamp=stamp,
@@ -122,6 +137,7 @@ def public_page():
         undefined=StrictUndefined,
     )
     return env.get_template("public.html").render(
-        symbols=symbols, watch=watch[3], themes=macro[3],
+        signals=discovery(recent, prior, dict.fromkeys(subs, True), demo=True),
+        zh=False, demo=True, symbols=symbols, watch=watch[3], themes=macro[3],
         current=len(recent), previous=len(prior), subs=len(subs),
     )

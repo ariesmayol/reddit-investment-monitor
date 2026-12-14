@@ -1,6 +1,7 @@
 """Aggregate recent public discussions locally, without storing post text."""
 
 import hashlib
+from .discovery import features
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -72,7 +73,8 @@ def scan(api, name, now):
         )
         records.append(
             dict(
-                topics=topics,
+                parent=(getattr(post, "crosspost_parent", None) or "").removeprefix("t3_"),
+                **features(text), topics=topics,
                 flags=flags,
                 id=post.id,
                 story=story,

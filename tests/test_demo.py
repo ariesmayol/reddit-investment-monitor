@@ -39,6 +39,10 @@ class OfflineDemo(TestCase):
         self.assertIn("May be delayed", soup.get_text())
         self.assertIn("embed-widget-advanced-chart.js", html)
         self.assertIsNotNone(soup.select_one('a[href="sandbox.html"]'))
-        self.assertEqual(len(soup.select("tbody tr")), 6)
+        self.assertEqual(len(soup.select("main > article tbody tr")), 6)
+        cards = soup.select(".discover article")
+        self.assertEqual(len(cards), 4)
+        self.assertTrue(all(c.select("tbody tr td:nth-child(2)") for c in cards))
+        self.assertFalse(soup.select(".discover a"))
         for private_or_fictional in ("ZETAQ", "2030", "reddit.com/", "yahoo.com", '"bars":', '"strike":'):
             self.assertNotIn(private_or_fictional, html)

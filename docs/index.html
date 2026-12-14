@@ -77,6 +77,60 @@ footer{display:flex;gap:16px;flex-wrap:wrap}
 <summary>Why do we use simulated Reddit data?</summary>
 <p style="margin-top:6px;max-width:85ch">Fixed examples let anyone explore how the scores and themes are calculated without a Reddit API key or the need to republish anyone’s posts. They also make the results easy to reproduce. Only the TradingView chart uses real market data, which may be delayed. The scores and themes don’t reflect current Reddit sentiment.</p>
 </details>
+<style>
+.discover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 24px}
+.discover article{margin:0;padding:16px}
+.discover h3{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.discover h3 b{color:var(--up);font:600 12px ui-monospace,monospace}
+.discover td,.discover th{font-size:12px;padding:8px 6px}
+.discover td:last-child,.discover th:last-child{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:85px}
+.discover article:nth-child(odd) td:nth-child(3){color:var(--up)}
+.discover td:first-child{white-space:normal;min-width:65px}
+.discover small{line-height:1.4;display:block}
+@media(max-width:960px){.discover{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="row" style="margin-top:18px"><strong>Reddit discovery</strong>
+<span class="pill">Simulated · No real posts</span></div>
+<small>Previous 7 days → latest 7 days · Distinct stories 79 → 99</small>
+
+<div class="discover">
+
+<article><h3><b>01</b>Unusual attention</h3><small>At least 3 stories, rising count and share. Ranked by share gain in percentage points.</small>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Stories</th><th>Δ pp</th><th>Subs</th></tr></thead>
+<tbody><tr><td>NVDA</td><td>16 → 27</td><td>+7.02</td><td>5</td></tr>
+<tr><td>MSFT</td><td>2 → 9</td><td>+6.56</td><td>5</td></tr>
+<tr><td>AMD</td><td>7 → 13</td><td>+4.27</td><td>5</td></tr>
+<tr><td>SPY</td><td>15 → 20</td><td>+1.21</td><td>5</td></tr>
+</tbody></table></div></article>
+
+<article><h3><b>02</b>Cross-community reach</h3><small>First observed this week, in order. + marks communities absent last week. Sequence alone cannot prove influence.</small>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Subs</th><th>Observed order</th></tr></thead>
+<tbody><tr><td>MSFT</td><td>2 → 5</td><td>+SecurityAnalysis → +ETFs → +wallstreetbets → stocks → ValueInvesting</td></tr>
+<tr><td>NVDA</td><td>2 → 5</td><td>+ETFs → ValueInvesting → stocks → +wallstreetbets → +SecurityAnalysis</td></tr>
+<tr><td>SPY</td><td>3 → 5</td><td>wallstreetbets → ValueInvesting → stocks → +ETFs → +SecurityAnalysis</td></tr>
+<tr><td>TSLA</td><td>3 → 5</td><td>+SecurityAnalysis → wallstreetbets → +ETFs → stocks → ValueInvesting</td></tr>
+<tr><td>AMD</td><td>4 → 5</td><td>ETFs → +SecurityAnalysis → wallstreetbets → stocks → ValueInvesting</td></tr>
+<tr><td>QQQ</td><td>4 → 5</td><td>stocks → ValueInvesting → +SecurityAnalysis → ETFs → wallstreetbets</td></tr>
+</tbody></table></div></article>
+
+<article><h3><b>03</b>Emerging narratives</h3><small>Growing keyword clusters and their most frequent co-mentions. No sentiment inference.</small>
+<div class="scroll"><table><thead><tr><th>Theme</th><th>Stories</th><th>Δ pp</th><th>Symbols</th></tr></thead>
+<tbody><tr><td>Power demand</td><td>0 → 21</td><td>+21.21</td><td>NVDA, AMD</td></tr>
+<tr><td>Credit &amp; liquidity</td><td>10 → 15</td><td>+2.49</td><td>NVDA, SPY, TSLA</td></tr>
+<tr><td>AI spending</td><td>11 → 15</td><td>+1.23</td><td>NVDA, SPY, TSLA</td></tr>
+</tbody></table></div></article>
+
+<article><h3><b>04</b>Research shortlist</h3><small>250+ words, at least two evidence cues. Read critically. Quality is unverified.</small>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Community</th><th>Words / replies</th><th>Evidence cues</th></tr></thead>
+<tbody><tr><td>SPY</td><td>SecurityAnalysis</td><td>530 / 24</td><td>filing · figures · risks</td></tr>
+<tr><td>NVDA</td><td>ValueInvesting</td><td>350 / 12</td><td>filing · valuation · risks</td></tr>
+<tr><td>QQQ</td><td>ValueInvesting</td><td>575 / 27</td><td>filing · figures</td></tr>
+<tr><td>MSFT</td><td>ETFs</td><td>485 / 21</td><td>valuation · risks</td></tr>
+<tr><td>AMD</td><td>wallstreetbets</td><td>440 / 18</td><td>filing · risks</td></tr>
+<tr><td>TSLA</td><td>stocks</td><td>395 / 15</td><td>valuation · figures</td></tr>
+</tbody></table></div></article>
+
+</div>
 <div class="terminal">
 <section class="panel" id="marketPanel">
 <div class="row"><div><div id="title">NVDA · NVIDIA</div><small id="exchange">NASDAQ</small></div>

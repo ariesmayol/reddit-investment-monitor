@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 from random import Random
 
+from .discovery import features
 from .quotes import BENCHMARKS, implied
 from .radar import classify, ranked
 
@@ -44,6 +45,10 @@ def discussions(names):
         "Is AI a bubble?",
         "Allocation discussion",
     ]
+    evidence_examples = [
+        "10-K valuation downside", "DCF and 12%", "SEC.gov risks",
+        "intrinsic value and bear case", "annual report 15% risks", "8-K 22%",
+    ]
     rows = []
     for period, counts in enumerate([[27, 19, 13, 9, 20, 11], [16, 22, 7, 2, 15, 17]]):
         for i, n in enumerate(counts):
@@ -56,7 +61,11 @@ def discussions(names):
                     dict(
                         id=key,
                         story=key,
-                        sub=subs[(i + j) % len(subs)],
+                        sub=subs[(i + j) % (len(subs) if not period else 2 + i % 3)],
+                        words=350 + 45 * i if j == 0 else 90,
+                        replies=12 + 3 * i,
+                        **features((evidence_examples[i] + " " if j == 0 else "") +
+                                   ("power demand" if not period and i in (0, 2) and j % 2 == 0 else "")),
                         tickers=[names[i]],
                         headline=[names[i]] if j % 3 == 0 else [],
                         topics=topics,

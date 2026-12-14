@@ -2,18 +2,67 @@
 
 Attention counts measure mentions. The estimates are for research only.
 
+Previous 7 days → latest 7 days · Distinct stories 79 → 99
+
+## Unusual attention
+
+At least 3 stories, rising count and share. Ranked by share gain in percentage points.
+
+Symbol | Stories | Δ pp | Subs
+--- | --- | --- | ---
+ZETAQ | 16 → 27 | +7.02 | 5
+WAVEQ | 2 → 9 | +6.56 | 5
+LUMQ | 7 → 13 | +4.27 | 5
+XMKT | 15 → 20 | +1.21 | 5
+
+## Cross-community reach
+
+First observed this week, in order. + marks communities absent last week. Sequence alone cannot prove influence.
+
+Symbol | Subs | Observed order
+--- | --- | ---
+WAVEQ | 2 → 5 | +SecurityAnalysis → +ETFs → +wallstreetbets → stocks → ValueInvesting
+ZETAQ | 2 → 5 | +ETFs → ValueInvesting → stocks → +wallstreetbets → +SecurityAnalysis
+MINTX | 3 → 5 | +SecurityAnalysis → wallstreetbets → +ETFs → stocks → ValueInvesting
+XMKT | 3 → 5 | wallstreetbets → ValueInvesting → stocks → +ETFs → +SecurityAnalysis
+LUMQ | 4 → 5 | ETFs → +SecurityAnalysis → wallstreetbets → stocks → ValueInvesting
+XBND | 4 → 5 | stocks → ValueInvesting → +SecurityAnalysis → ETFs → wallstreetbets
+
+## Emerging narratives
+
+Growing keyword clusters and their most frequent co-mentions. No sentiment inference.
+
+Theme | Stories | Δ pp | Symbols
+--- | --- | --- | ---
+Power demand | 0 → 21 | +21.21 | ZETAQ, LUMQ
+Credit & liquidity | 10 → 15 | +2.49 | ZETAQ, MINTX, XMKT
+AI spending | 11 → 15 | +1.23 | ZETAQ, MINTX, XMKT
+
+## Research shortlist
+
+250+ words, at least two evidence cues. Read critically. Quality is unverified.
+
+Symbol | Community | Words / replies | Evidence cues
+--- | --- | --- | ---
+XMKT | SecurityAnalysis | 530 / 24 | filing · figures · risks
+ZETAQ | ValueInvesting | 350 / 12 | filing · valuation · risks
+XBND | ValueInvesting | 575 / 27 | filing · figures
+WAVEQ | ETFs | 485 / 21 | valuation · risks
+LUMQ | wallstreetbets | 440 / 18 | filing · risks
+MINTX | stocks | 395 / 15 | valuation · figures
+
 ## Watchlist
 
 Ranked by distinct stories, headline mentions and up to four extra communities. Dropped since the previous window: None.
 
 Ticker | Type | Score | Stories | Subs | Titles | Change
 --- | --- | --- | --- | --- | --- | ---
-ZETAQ | Equity | 40 | 27 | 5 | 9 | +14
-MINTX | Equity | 30 | 19 | 5 | 7 | -4
-LUMQ | Equity | 22 | 13 | 5 | 5 | +8
+ZETAQ | Equity | 40 | 27 | 5 | 9 | +17
+MINTX | Equity | 30 | 19 | 5 | 7 | -2
+LUMQ | Equity | 22 | 13 | 5 | 5 | +9
 WAVEQ | Equity | 16 | 9 | 5 | 3 | New
-XMKT | Fund | 31 | 20 | 5 | 7 | +7
-XBND | Fund | 19 | 11 | 5 | 4 | -8
+XMKT | Fund | 31 | 20 | 5 | 7 | +9
+XBND | Fund | 19 | 11 | 5 | 4 | -7
 
 ## Macro themes
 
@@ -46,12 +95,12 @@ Research covers ValueInvesting and SecurityAnalysis. WSB covers wallstreetbets. 
 
 Ticker | Research | WSB | Unique / posts | Title hits
 --- | --- | --- | --- | ---
-ZETAQ | 7 → 11 | 3 → 5 | 27/27 | 9
-MINTX | 8 → 7 | 5 → 4 | 19/19 | 7
+ZETAQ | 8 → 11 | 0 → 5 | 27/27 | 9
+MINTX | 7 → 7 | 7 → 4 | 19/19 | 7
 LUMQ | 2 → 5 | 2 → 3 | 13/13 | 5
 WAVEQ | 1 → 4 | 0 → 1 | 9/9 | 3
-XMKT | 6 → 8 | 3 → 4 | 20/20 | 7
-XBND | 7 → 5 | 3 → 2 | 11/11 | 4
+XMKT | 5 → 8 | 5 → 4 | 20/20 | 7
+XBND | 4 → 5 | 4 → 2 | 11/11 | 4
 
 ## Price and attention
 
@@ -109,11 +158,11 @@ The last column shows whether collection reached the 14-day boundary.
 
 Community | Last 7d | Prior 7d | Boundary reached
 --- | --- | --- | ---
-ValueInvesting | 20 | 16 | Yes
-stocks | 20 | 16 | Yes
-wallstreetbets | 19 | 16 | Yes
-ETFs | 20 | 16 | Yes
-SecurityAnalysis | 20 | 15 | Yes
+ValueInvesting | 20 | 27 | Yes
+stocks | 20 | 28 | Yes
+wallstreetbets | 19 | 18 | Yes
+ETFs | 20 | 6 | Yes
+SecurityAnalysis | 20 | 0 | Yes
 
 ## Ticker mentions
 

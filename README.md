@@ -16,6 +16,17 @@ Select NVDA, TSLA, AMD, MSFT, SPY or QQQ to load a [TradingView market chart](ht
 >
 > In the offline sandbox, prices and options contracts are fictional too.
 
+## Reddit discovery
+
+Start with the two most recent seven-day windows. Each window counts an identical long post once, assigning it to its first observed community. Explicit crossposts use the parent ID when available. Rewrites and short copies may still count twice.
+
+- **Unusual attention** ranks tickers by the increase in their share of all distinct stories. Both count and share must rise, with at least three recent stories. A move from 2% to 5% adds three percentage points.
+- **Cross-community reach** shows where each ticker appeared first this week. A plus sign marks communities absent last week. At least two communities and one new appearance are required. The order cannot establish influence.
+- **Emerging narratives** applies the same share test to a fixed vocabulary of macro and industry themes. Co-mentions identify related symbols. Themes outside the vocabulary will be missed.
+- **Research shortlist** requires a ticker, 250 words and at least two cues from filings, valuation, figures and risk. Each cue earns 25 points. Word count divided by 60 and replies divided by two each contribute up to 20 points. The top ten include at most two posts per community. Open the private HTML report to review original posts. Public examples are fictional.
+
+All four modules run in Python without LLM calls. Partial coverage can exaggerate changes. A high score does not verify a claim.
+
 ## Run the demo
 
 With Python 3.11+ and [uv](https://docs.astral.sh/uv/), run from the project root.
