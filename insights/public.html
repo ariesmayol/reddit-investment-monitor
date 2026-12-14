@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Reddit Investment Monitor · Market charts &amp; simulated discussion</title>
+</head><body><main>
+{% include 'header.html' %}
+<div class="cluster"><a href="sandbox.html">Offline sandbox ↗</a><button id="mode">Light mode</button></div></header>
+<style>
+#market{height:460px;margin-top:14px;position:relative}
+#widget,.tradingview-widget-container{height:100%;width:100%}
+#message{position:absolute;top:38%;width:100%;text-align:center;color:var(--dim)}
+#message:empty{display:none}
+#marketPanel{padding:16px}
+#companies{display:grid;gap:6px;margin:16px 0}
+.company{display:grid;grid-template-columns:70px 1fr 48px;gap:8px;text-align:left;align-items:center;padding:11px}
+.company strong{font-size:15px}
+.company span:last-child{text-align:right}
+.meter{background:var(--edge);border-radius:4px;height:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--up)}
+.sim{color:var(--amber)}.panel p{margin:10px 0 0;color:var(--dim);font-size:13px}
+#attention{border-top:1px solid var(--edge);padding-top:12px}
+#attention b{display:block;font-size:18px}
+#title{font-size:21px;letter-spacing:-.4px}
+#summary{padding:10px 0}
+#summary button{border:0;background:transparent;color:var(--up);padding:0}
+footer{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){ #companies{grid-template-columns:repeat(3,1fr)}.company{grid-template-columns:1fr auto}.meter{grid-row:2;grid-column:1/-1}}
+@media(max-width:580px){ #market{height:370px}#marketPanel{padding:10px}.company{padding:8px;gap:4px}.company strong{font-size:13px}}
+</style>
+<div class="row" id="summary"><span><b class="up">Market data</b> from TradingView · May be delayed</span>
+<span class="sim">All Reddit activity is simulated · Fixed example</span></div>
+<div class="terminal">
+<section class="panel" id="marketPanel">
+<div class="row"><div><div id="title">NVDA · NVIDIA</div><small id="exchange">NASDAQ</small></div>
+<a id="full" href="https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA" target="_blank" rel="noopener">Open on TradingView ↗</a></div>
+<div id="market"><div id="widget"></div><div id="message" role="status">Enable JavaScript or open the chart on TradingView.</div></div>
+<small>Chart unavailable? <button id="retry">Reload chart</button> or use the link above.</small>
+</section>
+<section class="panel">
+<div class="row"><strong>Reddit attention</strong><span class="pill">Simulated</span></div>
+<p>Select a symbol to view its market chart. Bars show fictional heat scores, not price changes.</p>
+<div id="companies">
+{% for t,kind,score,stories,n,h,c in watch %}
+<button class="company" data-symbol="{{symbols[t][0]}}:{{t}}" data-name="{{symbols[t][1]}}" data-stories="{{stories}}" data-subs="{{n}}" data-titles="{{h}}" aria-pressed="{{'true' if loop.first else 'false'}}">
+<strong>{{t}}</strong><span class="meter"><i style="width:{{100*score/(watch|map(attribute=2)|max)}}%"></i></span><span>{{score}}</span></button>
+{% endfor %}
+</div>
+<div id="attention" aria-live="polite"><small class="sim" id="selection">Simulated activity</small>
+<div class="row">{% for key,caption in [('stories','Stories'),('subs','Communities'),('titles','Headlines')] %}<div><b id="{{key}}">—</b><small>{{caption}}</small></div>{% endfor %}</div></div>
+<p>Score = distinct stories + headline mentions + up to four additional communities. Equities and funds are ranked separately.</p>
+</section></div>
+<article><div class="row"><h3>Macro themes</h3><span class="pill">Simulated Reddit activity</span></div>
+<small>Two fictional weeks across {{subs}} communities · {{previous}} posts in week 1 and {{current}} in week 2. Mentions can overlap and include disagreement.</small>
+<div class="scroll"><table><thead><tr><th>Theme</th><th>Week 1</th><th>Week 2</th><th>Co-mentions in week 2</th></tr></thead>
+<tbody>{% for topic,old,new,unique,related in themes %}<tr><td>{{topic}}</td><td>{{old}}</td><td>{{new}}</td><td>{{related}}</td></tr>{% endfor %}</tbody></table></div></article>
+<footer><a href="sandbox.html">Try the options stress test with fictional assets ↗</a><a href="https://github.com/ariesmayol/reddit-investment-monitor">Source &amp; methodology ↗</a>Educational demo · No order execution</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const choices=document.querySelectorAll('.company');
+let selected=choices[0], timer;
+function draw(button){
+  selected=button;
+  for(const item of choices)item.setAttribute('aria-pressed',String(item===button));
+  const {symbol,name}=button.dataset;
+  const [exchange,ticker]=symbol.split(':');
+  el('title').textContent=ticker+' · '+name;
+  el('exchange').textContent=exchange;
+  el('selection').textContent=ticker+' · Simulated week 2';
+  for(const key of ['stories','subs','titles'])el(key).textContent=button.dataset[key];
+  el('full').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol);
+  clearTimeout(timer);
+  const host=document.createElement('div');
+  host.className='tradingview-widget-container';
+  host.innerHTML='<div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>';
+  el('widget').replaceChildren(host);
+  el('message').textContent='Loading TradingView…';
+  function failed(){
+    if(!host.isConnected)return;
+    host.remove();
+    el('message').textContent='Chart unavailable. Check your connection or open TradingView.';
+  }
+  const script=document.createElement('script');
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  // TradingView's alternate widget host is reachable on networks where the default fails.
+  script.setAttribute('override-host','https://s.tradingview.com');
+  script.async=true;
+  script.textContent=JSON.stringify({autosize:true,symbol,interval:'D',timezone:'America/New_York',
+    theme:document.documentElement.classList.contains('light')?'light':'dark',
+    style:'1',locale:'en',allow_symbol_change:false,hide_side_toolbar:true,calendar:false,
+    save_image:false,withdateranges:true,support_host:'https://www.tradingview.com'});
+  script.onerror=failed;
+  script.onload=()=>{
+    if(!host.isConnected)return;
+    const frame=host.querySelector('iframe');
+    if(!frame)return failed();
+    frame.title=ticker+' market chart from TradingView';
+    el('message').textContent='';
+    clearTimeout(timer);
+  };
+  timer=setTimeout(failed,15000);
+  host.append(script);
+}
+for(const button of choices)button.onclick=()=>draw(button);
+el('retry').onclick=()=>draw(selected);
+el('mode').onclick=()=>{
+  const light=document.documentElement.classList.toggle('light');
+  el('mode').textContent=light?'Dark mode':'Light mode';
+  draw(selected);
+};
+draw(selected);
+</script></body></html>

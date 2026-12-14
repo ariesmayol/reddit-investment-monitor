@@ -33,10 +33,8 @@ def simulated_bars(day, price, change, seed):
     return list(reversed(bars))
 
 
-def fixture():
+def discussions(names):
     subs = ["ValueInvesting", "stocks", "wallstreetbets", "ETFs", "SecurityAnalysis"]
-    funds = {"XMKT", "XBND"}
-    names = ["ZETAQ", "MINTX", "LUMQ", "WAVEQ", "XMKT", "XBND"]
     texts = [
         "AI capex expanded",
         "The AI bubble will pop next year",
@@ -67,6 +65,12 @@ def fixture():
                         wheel=j % 4 == 0,
                     )
                 )
+    return subs, rows
+
+
+def fixture():
+    funds = {"XMKT", "XBND"}
+    subs, rows = discussions(["ZETAQ", "MINTX", "LUMQ", "WAVEQ", "XMKT", "XBND"])
     watch = ranked([r for r in rows if r["age"] < 7], funds)
     close = date(2030, 1, 31)
     quotes = []

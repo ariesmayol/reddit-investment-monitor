@@ -18,4 +18,5 @@ jobs:
       - run: python -m insights demo
       - run: |
           cmp build/demo/index.html docs/index.html
+          cmp build/demo/sandbox.html docs/sandbox.html
           cmp build/demo/report.md docs/demo.md

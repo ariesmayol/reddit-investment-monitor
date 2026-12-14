@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 from .demo import fixture
-from .digest import render
+from .digest import render, public_page
 from .market import FUNDS, OUT, collect_market
 from .quotes import collect_quotes
 
@@ -16,7 +16,10 @@ def main():
     args = parser.parse_args()
     if args.mode == "demo":
         render(fixture(), Path("build/demo"), True)
-        print("Open build/demo/index.html")
+        output = Path("build/demo")
+        (output / "index.html").replace(output / "sandbox.html")
+        (output / "index.html").write_text(public_page(), encoding="utf-8")
+        print("Open build/demo/index.html or build/demo/sandbox.html for the offline demo")
         return
     os.umask(0o077)
     if os.environ.get("GITHUB_ACTIONS") and os.environ.get("PRIVATE_RUN") != "true":

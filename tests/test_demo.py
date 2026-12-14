@@ -23,3 +23,22 @@ class OfflineDemo(TestCase):
             self.assertEqual(len(soup.select("#p8 tbody tr")), 4)
             self.assertEqual(len(soup.select("#p1 tbody tr")), 6)
             self.assertIn("ZETAQ", (folder / "tickers.csv").read_text())
+
+    @patch("socket.socket.connect", side_effect=AssertionError("network access"))
+    def test_public_market_page(self, _):
+        from insights.digest import public_page
+
+        html = public_page()
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertEqual(
+            [b["data-symbol"] for b in soup.select(".company")],
+            ["NASDAQ:NVDA", "NASDAQ:TSLA", "NASDAQ:AMD", "NASDAQ:MSFT",
+             "AMEX:SPY", "NASDAQ:QQQ"],
+        )
+        self.assertIn("All Reddit activity is simulated", soup.get_text())
+        self.assertIn("May be delayed", soup.get_text())
+        self.assertIn("embed-widget-advanced-chart.js", html)
+        self.assertIsNotNone(soup.select_one('a[href="sandbox.html"]'))
+        self.assertEqual(len(soup.select("tbody tr")), 6)
+        for private_or_fictional in ("ZETAQ", "2030", "reddit.com/", "yahoo.com", '"bars":', '"strike":'):
+            self.assertNotIn(private_or_fictional, html)

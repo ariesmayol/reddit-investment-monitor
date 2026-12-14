@@ -3,11 +3,11 @@
 [![Offline demo](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml/badge.svg)](https://github.com/ariesmayol/reddit-investment-monitor/actions/workflows/demo.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-08776b)](LICENSE)
 
-Track which tickers are getting attention across investing communities, compare the discussion with market moves, and stress-test cash-secured puts. Python builds one self-contained HTML file. No LLM, database or web server required.
+Explore stock and ETF charts, compare simulated community activity, and stress-test cash-secured puts. The public market chart requires internet access. Python builds the offline sandbox and private snapshots without an LLM, database or web server.
 
 **[Open the interactive demo](https://ariesmayol.github.io/reddit-investment-monitor/)** · [Read the sample report](docs/demo.md) · [Create a private copy](https://github.com/ariesmayol/reddit-investment-monitor/generate)
 
-The public demo uses **synthetic data**. Start by filtering for `ZETAQ`. Then change the decline assumption or add a second put in the stress calculator. The filter affects research tables only. The calculator keeps all positions in the scenario.
+The public dashboard pairs [TradingView market charts](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) with **simulated Reddit activity**. Select NVDA, TSLA, AMD, MSFT, SPY or QQQ to change charts. Quotes may be delayed. The fixed scores and themes do not describe current Reddit activity. Opening the page loads TradingView resources directly in your browser. No market feed or Reddit data is copied into the public site.
 
 ## Run the demo
 
@@ -19,7 +19,7 @@ cd reddit-investment-monitor
 uv run --frozen python -m insights demo
 ```
 
-Open `build/demo/index.html`. The same directory includes a Markdown report and a ticker CSV. After installing dependencies, the demo runs offline. You can also open [the bundled HTML](docs/index.html) locally without installing Python.
+Open `build/demo/index.html` with internet access for market charts or use [the offline sandbox](https://ariesmayol.github.io/reddit-investment-monitor/sandbox.html) locally at `build/demo/sandbox.html`. The sandbox uses fictional symbols, quotes and contracts. Try ZETAQ in the filter and change the decline assumption in the stress calculator. The Markdown report and CSV also use fictional assets.
 
 For pip, use a fresh virtual environment and run `python -m pip install --require-hashes -r requirements.txt`, followed by `python -m insights demo`.
 
@@ -65,12 +65,12 @@ Educational software only. The tool does not place orders. A high rank measures 
 
 ## Development
 
-Run `uv run --frozen python -m unittest discover -s tests`. After changing the renderer, regenerate the fixtures with `uv run --frozen python -m insights demo`, then copy only `build/demo/index.html` and `build/demo/report.md` to `docs/index.html` and `docs/demo.md`. CI verifies both.
+Run `uv run --frozen python -m unittest discover -s tests`. After changing the renderer, regenerate the fixtures with `uv run --frozen python -m insights demo`, then copy `index.html` and `sandbox.html` from `build/demo/` to `docs/` and `report.md` to `docs/demo.md`. CI verifies all three.
 
 [MIT license](LICENSE) for the software. Third-party data rights remain with their providers. This is an independent project with no affiliation with Reddit or any market data provider.
 
 ## Chart controls
 
-Select a watchlist symbol to inspect its daily candles and volume. Switch to a line chart, toggle the 20-session moving average or choose 21, 63 or 126 sessions. Prices and indicators are snapshots. The live adapter obtains up to six months of daily bars from Yahoo Finance. The public demo generates deterministic fictional bars, and its external link opens a blank TradingView workspace. In private mode the link passes the selected symbol to TradingView. Verify the exchange when symbols overlap.
+In the offline sandbox or a private snapshot, select a watchlist symbol to inspect its daily candles and volume. Switch to a line chart, toggle the 20-session moving average or choose 21, 63 or 126 sessions. Prices and indicators are snapshots. The live adapter obtains up to six months of daily bars from Yahoo Finance. The sandbox generates deterministic fictional bars, and its external link opens a blank TradingView workspace. In private mode the link passes the selected symbol to TradingView. Verify the exchange when symbols overlap.
 
 [TradingView Lightweight Charts™](https://www.tradingview.com/) 5.4.0 is bundled unmodified from the npm standalone production build under its own [Apache 2.0 license](insights/vendor/LICENSE) and [notice](insights/vendor/NOTICE). Chart rendering works locally. No brokerage account is connected.

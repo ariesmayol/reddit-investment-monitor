@@ -99,3 +99,29 @@ def render(payload, output, demo):
         demo=demo,
     )
     (output / "index.html").write_text(html, encoding="utf-8")
+
+
+def public_page():
+    """Public data boundary: only synthetic discussion rows and a fixed symbol list."""
+    from .demo import discussions
+
+    symbols = {
+        "NVDA": ("NASDAQ", "NVIDIA"),
+        "TSLA": ("NASDAQ", "Tesla"),
+        "AMD": ("NASDAQ", "AMD"),
+        "MSFT": ("NASDAQ", "Microsoft"),
+        "SPY": ("AMEX", "SPDR S&P 500 ETF"),
+        "QQQ": ("NASDAQ", "Invesco QQQ"),
+    }
+    subs, rows = discussions(list(symbols))
+    recent, prior, _, _ = summarize(rows, dict.fromkeys(subs, True))
+    watch, macro = radar_tables(recent, prior, {}, {"SPY", "QQQ"}, 2030)[:2]
+    env = Environment(
+        loader=FileSystemLoader(Path(__file__).parent),
+        autoescape=True,
+        undefined=StrictUndefined,
+    )
+    return env.get_template("public.html").render(
+        symbols=symbols, watch=watch[3], themes=macro[3],
+        current=len(recent), previous=len(prior), subs=len(subs),
+    )
