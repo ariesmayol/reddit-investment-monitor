@@ -40,3 +40,20 @@ class Discovery(unittest.TestCase):
         self.assertEqual(cards[2]["rows"][0][0][0], "Power demand")
         self.assertEqual(len(cards[3]["rows"]), 2)
         self.assertFalse(any(url for _, url in cards[3]["rows"]))
+
+    def test_scan_uses_listing_fields_only(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from insights.market import scan
+
+        class Listing(SimpleNamespace):
+            def __getattr__(self, name):
+                raise AssertionError(f"unexpected lazy fetch for {name}")
+
+        api = Mock()
+        item = Listing(id="abc", title="NVDA", selftext="valuation and risk",
+                       stickied=False, created_utc=1, score=2, num_comments=3)
+        api.subreddit.return_value.new.return_value = [item]
+        rows, _ = scan(api, "stocks", 2)
+        self.assertEqual(rows[0]["parent"], "")
+        self.assertEqual(rows[0]["evidence"], ["valuation", "risks"])

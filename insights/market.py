@@ -73,7 +73,7 @@ def scan(api, name, now):
         )
         records.append(
             dict(
-                parent=(getattr(post, "crosspost_parent", None) or "").removeprefix("t3_"),
+                parent=(vars(post).get("crosspost_parent") or "").removeprefix("t3_"),
                 **features(text), topics=topics,
                 flags=flags,
                 id=post.id,
