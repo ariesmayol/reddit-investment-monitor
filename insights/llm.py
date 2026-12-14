@@ -22,7 +22,14 @@ def settings(env):
     lang = env.get("LLM_LANGUAGE") or "zh"
     limit = int(env.get("LLM_MAX_TOKENS") or "600")
     url = urlsplit(base)
+    local_only = (env.get("LLM_LOCAL_ONLY") or "false").strip().lower()
+    if local_only not in ("true", "false"):
+        raise ValueError("Invalid privacy mode")
     local = url.hostname in {"localhost", "127.0.0.1", "::1"}
+    if local_only == "true":
+        if not local:
+            raise ValueError("Loopback required")
+        secret = ""
     if (not url.hostname or url.username is not None or url.query or url.fragment
             or not re.fullmatch(r"https?://[a-zA-Z0-9.\[\]:_-]+(?:/[a-zA-Z0-9._/-]+)?", base)
             or url.scheme != "https" and not local or not local and not secret):
@@ -74,8 +81,11 @@ def commentary(signals, *, demo=False, env=None):
     ])
     body[token_field] = limit
     try:
-        response = requests.post(base + "/chat/completions", headers=headers, json=body,
-                                 timeout=(5, 35), allow_redirects=False)
+        with requests.Session() as session:
+            # Ignore ambient proxy and netrc settings, including on localhost.
+            session.trust_env = False
+            response = session.post(base + "/chat/completions", headers=headers, json=body,
+                                    timeout=(5, 35), allow_redirects=False)
         if response.status_code != 200:
             return {"state": "error"}
         payload = response.json()

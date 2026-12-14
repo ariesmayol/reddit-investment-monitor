@@ -104,7 +104,11 @@ uv run --frozen python -m insights demo
 | LLM_MAX_TOKENS | 输出上限 128–2000，默认 600，不限制输入用量 |
 | LLM_MODULES | 逗号分隔。brief 根据热度与社区变化写摘要，themes 归纳主题，questions 基于前三张表提出核查问题 |
 
-GitHub Actions 中把 LLM_API_KEY 存为 Secret，其余同名设置存为 Variables。托管运行器上的 localhost 指向运行器自身。配置后手动运行 Private monitor 或等待定时刷新。本地执行 `uv run --frozen python -m insights live` 生成报告。简报仅出现在私有 HTML 中，两个语言版本共享同一份模型输出。公开演示不会读取模型密钥或调用模型。
+在私有副本的 **Settings → Secrets and variables → Actions** 中，将 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` 分别保存为三个 Secrets。再到 Variables 中设置 `LLM_ENABLED=true`，其余选项可留空。地址和模型名优先读取 Secrets，兼容旧版本的 Variables，迁移后可删除同名旧变量。远程模型提供方仍会收到选定的汇总数据。
+
+如需本机推理，在自己的电脑启动本地推理服务，在 `.env` 中设置 `LLM_ENABLED=true`、`LLM_LOCAL_ONLY=true`、`LLM_BASE_URL=http://127.0.0.1:11434/v1`，并将 `LLM_MODEL` 设为本地已安装的模型名。模型请求仅允许使用回环地址，不发送密钥，忽略环境代理，不跟随重定向。请确认推理服务自身不会转发请求。Reddit 与行情采集仍需联网。
+
+托管运行器上的 localhost 指向运行器自身。配置后手动运行 Private monitor 或等待定时刷新。本地执行 `uv run --frozen python -m insights live` 生成报告。简报仅出现在私有 HTML 中，两个语言版本共享同一份模型输出。公开演示不会读取模型密钥或调用模型。
 
 每次最多发一次请求，只提供选中任务需要的汇总表、两期总数和覆盖提示，不发送原文、评论、作者、链接或深度原帖清单。只在授权允许第三方处理时启用。服务商可能计费，失败时保留统计结果。模型无法仅凭计数判断多空或总结原帖，请核对原始证据。
 

@@ -22,9 +22,10 @@ jobs:
       - run: python -m insights live
         env:
           PRIVATE_RUN: 'true'
+          LLM_LOCAL_ONLY: ${{ vars.LLM_LOCAL_ONLY }}
           LLM_ENABLED: ${{ vars.LLM_ENABLED }}
-          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
-          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
           LLM_LANGUAGE: ${{ vars.LLM_LANGUAGE }}
           LLM_MAX_TOKENS: ${{ vars.LLM_MAX_TOKENS }}
           LLM_MODULES: ${{ vars.LLM_MODULES }}

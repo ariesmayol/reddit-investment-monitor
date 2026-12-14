@@ -16,7 +16,7 @@ def fixture():
     ])
 
 
-@patch("insights.llm.requests.post")
+@patch("insights.llm.requests.Session.post")
 class Briefing(unittest.TestCase):
     def setUp(self):
         self.env = dict(LLM_ENABLED="true", LLM_BASE_URL="https://provider.example/v1/",
@@ -74,3 +74,20 @@ class Briefing(unittest.TestCase):
         post.return_value.status_code = 503
         self.assertEqual(commentary(fixture(), env=env)["state"], "error")
         self.assertEqual(post.call_args.kwargs["headers"], {})
+
+    def test_local_only_stops_remote_request(self, post):
+        for mode in ("true", "typo"):
+            self.assertEqual(commentary(fixture(), env={**self.env, "LLM_LOCAL_ONLY": mode}),
+                             {"state": "config"})
+        post.assert_not_called()
+
+    def test_local_only_omits_inherited_key_and_proxies(self, post):
+        env = {**self.env, "LLM_LOCAL_ONLY": "true", "LLM_BASE_URL": "http://127.0.0.1:11434/v1"}
+        with patch("insights.llm.requests.Session") as session:
+            client = session.return_value.__enter__.return_value
+            client.post.return_value.status_code = 302
+            self.assertEqual(commentary(fixture(), env=env), {"state": "error"})
+            self.assertFalse(client.trust_env)
+            self.assertFalse(client.post.call_args.kwargs["allow_redirects"])
+            self.assertEqual(client.post.call_args.kwargs["headers"], {})
+            self.assertNotIn(self.env["LLM_API_KEY"], str(client.post.call_args))

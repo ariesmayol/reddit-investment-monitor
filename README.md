@@ -92,11 +92,15 @@ The [workflow](.github/workflows/live.yml) is scheduled for 23:30 UTC daily (07:
 
 ## Optional LLM brief
 
-The four discovery panels and market calculations run without a model. Expand **LLM API settings** on the dashboard to generate non-secret settings. The browser never calls a model. Paste the output into your local `.env` or create matching Actions variables in a private copy. Store `LLM_API_KEY` separately in `.env` or an Actions secret. Never paste credentials into the page.
+The four discovery panels and market calculations run without a model. Expand **LLM API settings** on the dashboard to generate non-secret settings. The browser never calls a model. Never paste credentials into the page.
+
+- **Private GitHub Actions**. In your private copy, open **Settings → Secrets and variables → Actions**. Create three individual repository secrets named `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`. Under **Variables**, set `LLM_ENABLED=true` to opt in. Other settings are optional variables. Secrets take precedence over legacy URL and model variables. Remove those variables after migration. A remote model provider still receives the selected aggregates.
+- **Local inference**. Start a local inference server and run Python on the same computer. In `.env`, set `LLM_ENABLED=true`, `LLM_LOCAL_ONLY=true`, `LLM_BASE_URL=http://127.0.0.1:11434/v1` and `LLM_MODEL` to your installed model. No API key is sent. Confirm your inference server runs locally without forwarding requests. Reddit and quote collection still require internet access.
 
 | Setting | Value |
 | --- | --- |
 | `LLM_ENABLED` | Defaults to `false`. Set to `true` only with permission to process the aggregates |
+| `LLM_LOCAL_ONLY` | When true, only loopback inference is allowed. The client ignores proxy environment settings and refuses redirects |
 | `LLM_BASE_URL` | HTTPS [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) base URL, without `/chat/completions`. A local server can use `http://localhost:11434/v1` without a key |
 | `LLM_MODEL` | Model ID supplied by your provider |
 | `LLM_LANGUAGE` | `zh` or `en`. Both HTML files share the same generated text |

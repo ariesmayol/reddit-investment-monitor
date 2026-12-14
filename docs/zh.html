@@ -121,6 +121,7 @@ footer{display:flex;gap:16px;flex-wrap:wrap}
 <p>这里生成私有 Python 任务的设置。网页不会调用模型或保存凭据。</p>
 <p>每份报告最多请求一次，仅发送汇总统计、代码、社区名和主题标签，不发送帖子正文、原帖链接或候选清单。确认授权后启用，服务商可能收费。</p>
 <div class="row">
+<label><input type="checkbox" id="aiLocal">模型仅限本机</label>
 <label><input type="checkbox" id="aiOn">在生成的配置中启用</label>
 <label>接口根地址<input type="url" autocomplete="off" id="aiBase" value="https://api.openai.com/v1"></label>
 <label>模型 ID<input id="aiModel" autocomplete="off" placeholder="填写服务商模型 ID"></label>
@@ -139,21 +140,30 @@ footer{display:flex;gap:16px;flex-wrap:wrap}
 <small>填写兼容 Chat Completions 的根地址，不含 /chat/completions。本地服务可填 http://localhost:11434/v1。</small>
 <pre id="aiConfig" aria-live="polite"></pre>
 <button type="button" id="aiCopy">复制设置</button>
-<p>复制到本地 .env 或逐项设置为 GitHub Actions 变量。LLM_API_KEY 单独存入 .env 或 Actions Secrets，切勿粘贴到网页。下次生成私有报告时生效。</p>
+<p id="aiRemoteHelp">私有仓库中，将 LLM_API_KEY、LLM_BASE_URL、LLM_MODEL 分别保存为 Actions Secrets。在 Variables 中设 LLM_ENABLED=true 才会启用，其余选项可按需设置为变量。请勿在此输入密钥。</p>
+<p id="aiLocalHelp" hidden>在自己的电脑上运行 Python 和本地推理服务。仅允许回环地址，不发送密钥。GitHub 托管运行器的 localhost 无法访问你的电脑。</p>
+<small>在本地运行时，将配置复制到 .env，重新生成报告后生效。</small>
 </div>
 </details>
 <script>
 (()=>{
  const get=id=>document.getElementById(id), box=get('llm-settings'), out=get('aiConfig'), copy=get('aiCopy');
  const label=copy.textContent;
+ get('aiLocal').addEventListener('input',()=>{
+   get('aiBase').value=get('aiLocal').checked?'http://127.0.0.1:11434/v1':'https://api.openai.com/v1';
+ });
  function update(){
+   const local=get('aiLocal').checked;
+   get('aiRemoteHelp').hidden=local;
+   get('aiLocalHelp').hidden=!local;
    const url=get('aiBase').value.trim().replace(/\/+$/,''), model=get('aiModel').value.trim(), limit=get('aiLimit');
    const tasks=[...box.querySelectorAll('.aiTask:checked')].map(i=>i.value);
-   const valid=/^(https:\/\/[a-z0-9._-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[a-z0-9._-]+)*$/i.test(url)
+   const allowed=!local || /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(url);
+   const valid=allowed && /^(https:\/\/[a-z0-9._-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[a-z0-9._-]+)*$/i.test(url)
      && !url.endsWith('/chat/completions') && /^[A-Za-z0-9._:/-]{1,160}$/.test(model)
      && limit.value && limit.checkValidity() && tasks.length;
    copy.disabled=!valid;copy.textContent=label;
-   out.textContent=valid?['LLM_ENABLED='+get('aiOn').checked,'LLM_BASE_URL='+url,'LLM_MODEL='+model,
+   out.textContent=valid?['LLM_ENABLED='+get('aiOn').checked,'LLM_LOCAL_ONLY='+local,'LLM_BASE_URL='+url,'LLM_MODEL='+model,
      'LLM_LANGUAGE='+get('aiLang').value,'LLM_MAX_TOKENS='+limit.valueAsNumber,'LLM_MODULES='+tasks.join(',')].join('\n')
      :'请填写有效根地址、模型 ID、128–2000 的输出上限，并选择至少一项任务。';
  }

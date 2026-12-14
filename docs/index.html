@@ -121,6 +121,7 @@ footer{display:flex;gap:16px;flex-wrap:wrap}
 <p>Generate settings for a private Python run. This page never calls a model or saves credentials.</p>
 <p>One optional request per report sends aggregate counts, symbols, community names and topic labels. No post text, links or shortlist. Only enable with permission. Provider fees may apply.</p>
 <div class="row">
+<label><input type="checkbox" id="aiLocal">Local model only</label>
 <label><input type="checkbox" id="aiOn">Enable in generated configuration</label>
 <label>API base URL<input type="url" autocomplete="off" id="aiBase" value="https://api.openai.com/v1"></label>
 <label>Model ID<input id="aiModel" autocomplete="off" placeholder="Provider model ID"></label>
@@ -139,21 +140,30 @@ footer{display:flex;gap:16px;flex-wrap:wrap}
 <small>Use a Chat Completions base URL without /chat/completions. For a local service try http://localhost:11434/v1.</small>
 <pre id="aiConfig" aria-live="polite"></pre>
 <button type="button" id="aiCopy">Copy settings</button>
-<p>Paste into your local .env or set the matching GitHub Actions variables. Store LLM_API_KEY separately in .env or Actions Secrets. Never paste a key here. Regenerate the private report to apply.</p>
+<p id="aiRemoteHelp">In a private repository, add LLM_API_KEY, LLM_BASE_URL and LLM_MODEL separately under Actions → Secrets. Set LLM_ENABLED=true under Variables to opt in. Other controls are optional variables. Never paste keys here.</p>
+<p id="aiLocalHelp" hidden>Run Python on your computer with a local inference service. Only loopback requests are allowed. No key is sent. A hosted runner cannot reach your computer via localhost.</p>
+<small>For local runs, copy the settings into .env. Regenerate the report to apply.</small>
 </div>
 </details>
 <script>
 (()=>{
  const get=id=>document.getElementById(id), box=get('llm-settings'), out=get('aiConfig'), copy=get('aiCopy');
  const label=copy.textContent;
+ get('aiLocal').addEventListener('input',()=>{
+   get('aiBase').value=get('aiLocal').checked?'http://127.0.0.1:11434/v1':'https://api.openai.com/v1';
+ });
  function update(){
+   const local=get('aiLocal').checked;
+   get('aiRemoteHelp').hidden=local;
+   get('aiLocalHelp').hidden=!local;
    const url=get('aiBase').value.trim().replace(/\/+$/,''), model=get('aiModel').value.trim(), limit=get('aiLimit');
    const tasks=[...box.querySelectorAll('.aiTask:checked')].map(i=>i.value);
-   const valid=/^(https:\/\/[a-z0-9._-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[a-z0-9._-]+)*$/i.test(url)
+   const allowed=!local || /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(url);
+   const valid=allowed && /^(https:\/\/[a-z0-9._-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[a-z0-9._-]+)*$/i.test(url)
      && !url.endsWith('/chat/completions') && /^[A-Za-z0-9._:/-]{1,160}$/.test(model)
      && limit.value && limit.checkValidity() && tasks.length;
    copy.disabled=!valid;copy.textContent=label;
-   out.textContent=valid?['LLM_ENABLED='+get('aiOn').checked,'LLM_BASE_URL='+url,'LLM_MODEL='+model,
+   out.textContent=valid?['LLM_ENABLED='+get('aiOn').checked,'LLM_LOCAL_ONLY='+local,'LLM_BASE_URL='+url,'LLM_MODEL='+model,
      'LLM_LANGUAGE='+get('aiLang').value,'LLM_MAX_TOKENS='+limit.valueAsNumber,'LLM_MODULES='+tasks.join(',')].join('\n')
      :'Enter a valid base URL, model ID, 128–2000 tokens and at least one task.';
  }
