@@ -1,0 +1,6 @@
+# Live mode only. At least two communities are needed for cross-community ranking.
+communities: [ValueInvesting, SecurityAnalysis, stocks, wallstreetbets, Bogleheads, portfolios, ETFs, ChubbyFIRE, thetagang, Optionswheel]
+post_limit: 500
+# Expand these starter lists with your own uppercase US symbols.
+equities: [AAPL, ABBV, ADBE, AMD, AMZN, ARM, ASML, AVGO, BA, BAC, BABA, BRK, C, CAT, COIN, COST, CRM, CRWD, CSCO, CVX, DELL, DIS, F, GME, GOOG, GOOGL, GS, HD, HOOD, IBM, INTC, JNJ, JPM, KO, LLY, LMT, MA, META, MRK, MSFT, MSTR, MU, NFLX, NKE, NVO, NVDA, ORCL, PANW, PEP, PFE, PLTR, QCOM, RDDT, RIVN, RKLB, SHOP, SMCI, SNAP, SOFI, T, TSLA, TSM, UBER, UNH, V, WMT, XOM]
+funds: [SPY, VOO, IVV, VTI, VT, VXUS, VEA, VWO, QQQ, QQQM, SCHD, VIG, VUG, BND, AGG, TLT, IEF, SGOV, BIL, GLD, JEPI, JEPQ, VGT, SMH, SOXX, AVUV, XLE, XLF, XBI, ARKK, TQQQ, SQQQ, IBIT]

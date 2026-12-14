@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+out/
+*.sqlite*
+.DS_Store
+node_modules/
+.env.*
+private/
+build/
+*.log
+
+!.env.example
+fundamentals.json
+*.egg-info/

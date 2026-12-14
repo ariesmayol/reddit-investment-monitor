@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Reddit Investment Monitor · Synthetic demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#192c39;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:0 4% 40px}header,nav,.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #ccd5da}header strong{letter-spacing:.12em;font-size:12px}
+mark{background:#ffeac4;color:#75460e;padding:4px 12px;border-radius:20px;font-weight:600;font-size:13px}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.16;margin:28px 0 12px;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 6px;letter-spacing:-.02em}
+small,footer{color:#536976;font-size:14px}nav{justify-content:flex-start;margin:20px 0}a{color:#006f6a;font-weight:600;text-underline-offset:4px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.tiles div{background:#133541;color:#c1e6e0;padding:16px;border-radius:12px;font-size:13px}.tiles strong{display:block;color:white;font-size:29px}
+article{background:white;border:1px solid #dce3e8;border-radius:14px;padding:22px;margin:15px 0;scroll-margin-top:12px}
+.scroll{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:10px;border-bottom:1px solid #e7ecef}th{font-size:12px;color:#5c7280;background:#f7f9fa}
+th:first-child,td:first-child{text-align:left}td:first-child{font-weight:650}tr:hover{background:#f0f9f7}
+input,button{font:inherit;padding:7px;border-radius:6px;border:1px solid #b8cbd3;background:white;max-width:100%}input[type=number]{width:90px}
+button{cursor:pointer;color:#066758}#risk{font-weight:bold;color:#106d62}.bar{display:inline-block;width:68px;margin-right:10px;text-align:left}.bar i{display:inline-block;height:8px;background:#0f9181;border-radius:3px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}article{padding:14px}td,th{padding:8px}nav{font-size:13px}}
+</style></head>
+<body><main>
+<header><strong>REDDIT INVESTMENT MONITOR</strong><mark>Synthetic demo</mark></header>
+<h1>What caught investors’ attention?</h1>
+<small>2030-01-31 · simulated · All posts, prices and contracts are fictional. No accounts are connected.</small>
+<div class="tiles"><div><strong>99</strong>Posts · last 7 days</div><div><strong>79</strong>Posts · prior 7 days</div><div><strong>5</strong>Communities</div><div><strong>6</strong>Watchlist symbols</div></div>
+<nav><a href="#p1">Watchlist</a><a href="#p2">Macro</a><a href="#p5">Price</a><a href="#p6">Volatility</a><a href="#p7">Stress test</a><a href="#p8">Fundamentals</a><a href="#p10">All symbols</a></nav>
+
+<article id="p1">
+<div class="heading"><h2>Watchlist</h2><input type="search" aria-label="Filter symbols" id="filter" placeholder="Filter symbols"></div>
+<small>Ranked by distinct stories, headline mentions and up to four extra communities. Dropped since the previous window: None.</small>
+<div class="scroll"><table>
+<thead><tr><th>Ticker</th><th>Type</th><th>Score</th><th>Stories</th><th>Subs</th><th>Titles</th><th>Change</th></tr></thead>
+<tbody><tr data-symbol="ZETAQ">
+<td>ZETAQ</td><td>Equity</td><td><span class="bar"><i style="width:100.0%"></i></span>40</td><td>27</td><td>5</td><td>9</td><td>+14</td></tr>
+<tr data-symbol="MINTX">
+<td>MINTX</td><td>Equity</td><td><span class="bar"><i style="width:75.0%"></i></span>30</td><td>19</td><td>5</td><td>7</td><td>-4</td></tr>
+<tr data-symbol="LUMQ">
+<td>LUMQ</td><td>Equity</td><td><span class="bar"><i style="width:55.0%"></i></span>22</td><td>13</td><td>5</td><td>5</td><td>+8</td></tr>
+<tr data-symbol="WAVEQ">
+<td>WAVEQ</td><td>Equity</td><td><span class="bar"><i style="width:40.0%"></i></span>16</td><td>9</td><td>5</td><td>3</td><td>New</td></tr>
+<tr data-symbol="XMKT">
+<td>XMKT</td><td>Fund</td><td><span class="bar"><i style="width:77.5%"></i></span>31</td><td>20</td><td>5</td><td>7</td><td>+7</td></tr>
+<tr data-symbol="XBND">
+<td>XBND</td><td>Fund</td><td><span class="bar"><i style="width:47.5%"></i></span>19</td><td>11</td><td>5</td><td>4</td><td>-8</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p2">
+<div class="heading"><h2>Macro themes</h2></div>
+<small>AI bubble burst cues for 2031 went from 11 to 14. Keyword matches can include disagreement. Counts do not measure crash probabilities.</small>
+<div class="scroll"><table>
+<thead><tr><th>Theme</th><th>Prior 7d</th><th>Last 7d</th><th>Unique</th><th>Co-mentions</th></tr></thead>
+<tbody><tr >
+<td>AI bubble</td><td>23</td><td>28</td><td>28</td><td>ZETAQ(8) · MINTX(5) · XMKT(5)</td></tr>
+<tr >
+<td>AI spending</td><td>11</td><td>15</td><td>15</td><td>ZETAQ(4) · MINTX(3) · XMKT(3)</td></tr>
+<tr >
+<td>Interest rates</td><td>12</td><td>13</td><td>13</td><td>ZETAQ(4) · XMKT(3) · LUMQ(2)</td></tr>
+<tr >
+<td>Inflation &amp; energy</td><td>12</td><td>13</td><td>13</td><td>ZETAQ(4) · XMKT(3) · LUMQ(2)</td></tr>
+<tr >
+<td>Jobs &amp; recession</td><td>12</td><td>14</td><td>14</td><td>MINTX(3) · XMKT(3) · ZETAQ(3)</td></tr>
+<tr >
+<td>Credit &amp; liquidity</td><td>10</td><td>15</td><td>15</td><td>ZETAQ(4) · MINTX(3) · XMKT(3)</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p3">
+<div class="heading"><h2>Market context</h2></div>
+<small>Five trading sessions. VIX changes in points, yields in basis points.</small>
+<div class="scroll"><table>
+<thead><tr><th>Series</th><th>Date</th><th>Close</th><th>Change</th></tr></thead>
+<tbody><tr >
+<td>Broad market · SPY</td><td>2030-01-31</td><td>500.00</td><td>+0.60%</td></tr>
+<tr >
+<td>Nasdaq 100 · QQQ</td><td>2030-01-31</td><td>400.00</td><td>-0.99%</td></tr>
+<tr >
+<td>Chips · SMH</td><td>2030-01-31</td><td>200.00</td><td>-3.38%</td></tr>
+<tr >
+<td>VIX</td><td>2030-01-31</td><td>20.00</td><td>+2.00 pts</td></tr>
+<tr >
+<td>US 10-year</td><td>2030-01-31</td><td>4.000%</td><td>+5.0 bp</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p4">
+<div class="heading"><h2>Discussion sources</h2></div>
+<small>Research covers ValueInvesting and SecurityAnalysis. WSB covers wallstreetbets. Arrows compare consecutive seven-day windows. These groups describe forums, not investor identity.</small>
+<div class="scroll"><table>
+<thead><tr><th>Ticker</th><th>Research</th><th>WSB</th><th>Unique / posts</th><th>Title hits</th></tr></thead>
+<tbody><tr data-symbol="ZETAQ">
+<td>ZETAQ</td><td>7 → 11</td><td>3 → 5</td><td>27/27</td><td>9</td></tr>
+<tr data-symbol="MINTX">
+<td>MINTX</td><td>8 → 7</td><td>5 → 4</td><td>19/19</td><td>7</td></tr>
+<tr data-symbol="LUMQ">
+<td>LUMQ</td><td>2 → 5</td><td>2 → 3</td><td>13/13</td><td>5</td></tr>
+<tr data-symbol="WAVEQ">
+<td>WAVEQ</td><td>1 → 4</td><td>0 → 1</td><td>9/9</td><td>3</td></tr>
+<tr data-symbol="XMKT">
+<td>XMKT</td><td>6 → 8</td><td>3 → 4</td><td>20/20</td><td>7</td></tr>
+<tr data-symbol="XBND">
+<td>XBND</td><td>7 → 5</td><td>3 → 2</td><td>11/11</td><td>4</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p5">
+<div class="heading"><h2>Price and attention</h2></div>
+<small>Five trading sessions versus seven calendar days of discussion.</small>
+<div class="scroll"><table>
+<thead><tr><th>Ticker</th><th>US close date</th><th>Close</th><th>5 days</th><th>Posts</th><th>Pattern</th></tr></thead>
+<tbody><tr data-symbol="ZETAQ">
+<td>ZETAQ</td><td>2030-01-31</td><td>100.00</td><td>-6.5%</td><td>16 → 27</td><td>Down, more posts</td></tr>
+<tr data-symbol="MINTX">
+<td>MINTX</td><td>2030-01-31</td><td>120.00</td><td>+5.5%</td><td>22 → 19</td><td>Fewer posts</td></tr>
+<tr data-symbol="LUMQ">
+<td>LUMQ</td><td>2030-01-31</td><td>140.00</td><td>-4.5%</td><td>7 → 13</td><td>Down, more posts</td></tr>
+<tr data-symbol="WAVEQ">
+<td>WAVEQ</td><td>2030-01-31</td><td>160.00</td><td>+3.5%</td><td>2 → 9</td><td>Up, more posts</td></tr>
+<tr data-symbol="XMKT">
+<td>XMKT</td><td>2030-01-31</td><td>180.00</td><td>-2.5%</td><td>15 → 20</td><td>Down, more posts</td></tr>
+<tr data-symbol="XBND">
+<td>XBND</td><td>2030-01-31</td><td>200.00</td><td>+1.5%</td><td>17 → 11</td><td>Fewer posts</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p6">
+<div class="heading"><h2>Put volatility</h2></div>
+<small>Closest to 30 days and 95% of spot. European model approximation from delayed quotes. IV minus realized volatility is in percentage points.</small>
+<div class="scroll"><table>
+<thead><tr><th>Ticker</th><th>Expiry</th><th>Strike</th><th>Bid / ask</th><th>Est. IV</th><th>RV20</th><th>Gap</th></tr></thead>
+<tbody><tr data-symbol="ZETAQ">
+<td>ZETAQ</td><td>2030-03-01</td><td>95.00</td><td>1.90 / 2.10</td><td>37.7%</td><td>21.0%</td><td>+16.7</td></tr>
+<tr data-symbol="MINTX">
+<td>MINTX</td><td>2030-03-01</td><td>114.00</td><td>2.15 / 2.35</td><td>36.3%</td><td>25.3%</td><td>+11.0</td></tr>
+<tr data-symbol="LUMQ">
+<td>LUMQ</td><td>2030-03-01</td><td>133.00</td><td>2.40 / 2.60</td><td>35.4%</td><td>29.6%</td><td>+5.8</td></tr>
+<tr data-symbol="WAVEQ">
+<td>WAVEQ</td><td>2030-03-01</td><td>152.00</td><td>2.65 / 2.85</td><td>34.7%</td><td>33.9%</td><td>+0.8</td></tr>
+<tr data-symbol="XMKT">
+<td>XMKT</td><td>2030-03-01</td><td>171.00</td><td>2.90 / 3.10</td><td>34.1%</td><td>38.2%</td><td>-4.1</td></tr>
+<tr data-symbol="XBND">
+<td>XBND</td><td>2030-03-01</td><td>190.00</td><td>3.15 / 3.35</td><td>33.7%</td><td>42.5%</td><td>-8.8</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p7">
+<div class="heading"><h2>Assignment scenario</h2></div>
+<small>One contract per quote requires $85,500 if all puts are assigned. A 20% decline implies P/L of $-11,925. Assumes 100 shares per contract, midpoint fills and no fees.</small>
+<div class="scroll"><table>
+<thead><tr><th>Ticker</th><th>Cash needed</th><th>Break-even</th><th>P/L at −20%</th></tr></thead>
+<tbody><tr data-symbol="ZETAQ">
+<td>ZETAQ</td><td>9,500</td><td>93.00</td><td>-1,300</td></tr>
+<tr data-symbol="MINTX">
+<td>MINTX</td><td>11,400</td><td>111.75</td><td>-1,575</td></tr>
+<tr data-symbol="LUMQ">
+<td>LUMQ</td><td>13,300</td><td>130.50</td><td>-1,850</td></tr>
+<tr data-symbol="WAVEQ">
+<td>WAVEQ</td><td>15,200</td><td>149.25</td><td>-2,125</td></tr>
+<tr data-symbol="XMKT">
+<td>XMKT</td><td>17,100</td><td>168.00</td><td>-2,400</td></tr>
+<tr data-symbol="XBND">
+<td>XBND</td><td>19,000</td><td>186.75</td><td>-2,675</td></tr>
+</tbody>
+</table></div></article>
+<article><h2>Stress calculator</h2>
+<small>Edit the contracts below. Existing shares count once per ticker. Inputs stay in this tab and reset on reload.</small>
+<p>Available cash $ <input id="cash" type="number" min="0" step="any" placeholder="optional"> &nbsp; Decline % <input id="drop" type="number" value="20" min="0" max="100" step="any"></p>
+<div class="scroll"><table><thead><tr><th>Ticker</th><th>Close</th><th>Held</th><th>Puts</th><th>Strike</th><th>Premium</th><th>Shares after</th><th>Cash needed</th><th>Action</th></tr></thead>
+<tbody id="lots"><tr><td>ZETAQ</td><td>100.00</td>
+<td><input type="number" min="0" step="any" value="0" aria-label="ZETAQ Held"></td><td><input type="number" min="0" step="1" value="1" aria-label="ZETAQ Puts"></td><td><input type="number" min="0" step="any" value="95.0" aria-label="ZETAQ Strike"></td><td><input type="number" min="0" step="any" value="2.0" aria-label="ZETAQ Premium"></td>
+<td></td><td></td><td><button type="button" class="copy">Add lot</button></td></tr><tr><td>MINTX</td><td>120.00</td>
+<td><input type="number" min="0" step="any" value="0" aria-label="MINTX Held"></td><td><input type="number" min="0" step="1" value="1" aria-label="MINTX Puts"></td><td><input type="number" min="0" step="any" value="114.0" aria-label="MINTX Strike"></td><td><input type="number" min="0" step="any" value="2.25" aria-label="MINTX Premium"></td>
+<td></td><td></td><td><button type="button" class="copy">Add lot</button></td></tr><tr><td>LUMQ</td><td>140.00</td>
+<td><input type="number" min="0" step="any" value="0" aria-label="LUMQ Held"></td><td><input type="number" min="0" step="1" value="1" aria-label="LUMQ Puts"></td><td><input type="number" min="0" step="any" value="133.0" aria-label="LUMQ Strike"></td><td><input type="number" min="0" step="any" value="2.5" aria-label="LUMQ Premium"></td>
+<td></td><td></td><td><button type="button" class="copy">Add lot</button></td></tr><tr><td>WAVEQ</td><td>160.00</td>
+<td><input type="number" min="0" step="any" value="0" aria-label="WAVEQ Held"></td><td><input type="number" min="0" step="1" value="1" aria-label="WAVEQ Puts"></td><td><input type="number" min="0" step="any" value="152.0" aria-label="WAVEQ Strike"></td><td><input type="number" min="0" step="any" value="2.75" aria-label="WAVEQ Premium"></td>
+<td></td><td></td><td><button type="button" class="copy">Add lot</button></td></tr><tr><td>XMKT</td><td>180.00</td>
+<td><input type="number" min="0" step="any" value="0" aria-label="XMKT Held"></td><td><input type="number" min="0" step="1" value="1" aria-label="XMKT Puts"></td><td><input type="number" min="0" step="any" value="171.0" aria-label="XMKT Strike"></td><td><input type="number" min="0" step="any" value="3.0" aria-label="XMKT Premium"></td>
+<td></td><td></td><td><button type="button" class="copy">Add lot</button></td></tr><tr><td>XBND</td><td>200.00</td>
+<td><input type="number" min="0" step="any" value="0" aria-label="XBND Held"></td><td><input type="number" min="0" step="1" value="1" aria-label="XBND Puts"></td><td><input type="number" min="0" step="any" value="190.0" aria-label="XBND Strike"></td><td><input type="number" min="0" step="any" value="3.25" aria-label="XBND Premium"></td>
+<td></td><td></td><td><button type="button" class="copy">Add lot</button></td></tr></tbody></table></div>
+<p id="risk" aria-live="polite"></p>
+<small>Assumes assignment even when the stressed price remains above strike. P/L includes the stock move on existing shares. Include reserved cash and premiums already received in available cash.</small>
+</article>
+<script>
+const byId=id=>document.getElementById(id);
+function recalc(){
+ const money=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD'});
+ const fall=Number(byId('drop').value)/100;
+ let need=0,pnl=0,bad=byId('drop').value===''||!byId('drop').checkValidity()||!byId('cash').checkValidity();
+ for(const row of byId('lots').rows){
+ const inputs=[...row.querySelectorAll('input')];
+ const [held,count,k,prem]=inputs.map(i=>i.valueAsNumber),spot=Number(row.cells[1].textContent);
+ if(inputs.some(i=>i.value===''||!i.checkValidity())||(count>0&&(k<=0||prem>=k))){bad=true;row.cells[6].textContent=row.cells[7].textContent='—';continue}
+ const shares=100*count,amt=shares*k;
+ need+=amt;pnl+=shares*(spot*(1-fall)-k+prem)-held*spot*fall;
+ row.cells[6].textContent=shares+held;row.cells[7].textContent=money(amt)
+ }
+ const balance=Number(byId('cash').value)-need;
+ byId('risk').textContent=bad?'Use whole contract counts and a premium below strike.':
+ 'Required '+money(need)+(byId('cash').value===''?'':(balance<0?' · Shortfall ':' · Remaining ')+money(Math.abs(balance)))+' · Stress P/L '+money(pnl)
+}
+byId('lots').onclick=e=>{if(e.target.className!=='copy')return;const row=e.target.closest('tr'),copy=row.cloneNode(true);copy.querySelector('input').value=0;copy.querySelectorAll('input')[1].value=0;row.after(copy);recalc()};
+for(const id of ['lots','cash','drop'])byId(id).oninput=recalc;recalc()
+</script>
+
+<article id="p8">
+<div class="heading"><h2>Fundamentals</h2></div>
+<small>One point each for positive margin, positive P/FCF, debt/equity in [0, 2) and P/E in (0, 50). Cached values expire after seven days.</small>
+<div class="scroll"><table>
+<thead><tr><th>Ticker</th><th>Observed</th><th>Margin %</th><th>P/FCF</th><th>D/E</th><th>P/E</th><th>Checks</th></tr></thead>
+<tbody><tr data-symbol="ZETAQ">
+<td>ZETAQ</td><td>2030-01-31</td><td>21.0</td><td>14.00</td><td>0.00</td><td>17.00</td><td>4/4</td></tr>
+<tr data-symbol="MINTX">
+<td>MINTX</td><td>2030-01-31</td><td>17.0</td><td>20.00</td><td>0.20</td><td>29.00</td><td>4/4</td></tr>
+<tr data-symbol="LUMQ">
+<td>LUMQ</td><td>2030-01-31</td><td>13.0</td><td>26.00</td><td>0.40</td><td>41.00</td><td>4/4</td></tr>
+<tr data-symbol="WAVEQ">
+<td>WAVEQ</td><td>2030-01-31</td><td>9.0</td><td>32.00</td><td>0.60</td><td>53.00</td><td>3/4</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p9">
+<div class="heading"><h2>Coverage</h2></div>
+<small>The last column shows whether collection reached the 14-day boundary.</small>
+<div class="scroll"><table>
+<thead><tr><th>Community</th><th>Last 7d</th><th>Prior 7d</th><th>Boundary reached</th></tr></thead>
+<tbody><tr >
+<td>ValueInvesting</td><td>20</td><td>16</td><td>Yes</td></tr>
+<tr >
+<td>stocks</td><td>20</td><td>16</td><td>Yes</td></tr>
+<tr >
+<td>wallstreetbets</td><td>19</td><td>16</td><td>Yes</td></tr>
+<tr >
+<td>ETFs</td><td>20</td><td>16</td><td>Yes</td></tr>
+<tr >
+<td>SecurityAnalysis</td><td>20</td><td>15</td><td>Yes</td></tr>
+</tbody>
+</table></div></article>
+
+
+<article id="p10">
+<div class="heading"><h2>Ticker mentions</h2></div>
+<small>One count per post per ticker. Wheel counts use keyword matching.</small>
+<div class="scroll"><table>
+<thead><tr><th>Ticker</th><th>Last 7d</th><th>Prior 7d</th><th>Communities</th><th>Wheel posts</th></tr></thead>
+<tbody><tr data-symbol="ZETAQ">
+<td>ZETAQ</td><td>27</td><td>16</td><td>5</td><td>7</td></tr>
+<tr data-symbol="XMKT">
+<td>XMKT</td><td>20</td><td>15</td><td>5</td><td>5</td></tr>
+<tr data-symbol="MINTX">
+<td>MINTX</td><td>19</td><td>22</td><td>5</td><td>5</td></tr>
+<tr data-symbol="LUMQ">
+<td>LUMQ</td><td>13</td><td>7</td><td>5</td><td>4</td></tr>
+<tr data-symbol="XBND">
+<td>XBND</td><td>11</td><td>17</td><td>5</td><td>3</td></tr>
+<tr data-symbol="WAVEQ">
+<td>WAVEQ</td><td>9</td><td>2</td><td>5</td><td>3</td></tr>
+</tbody>
+</table></div></article>
+
+
+<footer>For research only. Discussion volume cannot establish investment quality. Missing quotes appear as dashes. <a href="https://github.com/ariesmayol/reddit-investment-monitor">View the source and methodology</a></footer>
+</main>
+<script>
+document.getElementById('filter').oninput=function(){
+ for(const row of document.querySelectorAll('[data-symbol]'))row.hidden=!row.dataset.symbol.includes(this.value.toUpperCase().trim());
+};
+</script></body></html>

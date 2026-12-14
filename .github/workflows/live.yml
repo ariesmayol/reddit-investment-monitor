@@ -1,0 +1,36 @@
+name: Private monitor
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 23 * * *'
+permissions:
+  contents: read
+concurrency: private-monitor
+jobs:
+  report:
+    if: github.event.repository.private && vars.ENABLE_LIVE == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --require-hashes -r requirements.txt
+      - run: python -m insights live
+        env:
+          PRIVATE_RUN: 'true'
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: private-report
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            build/live/index.html
+            build/live/tickers.csv
+            build/live/report.md

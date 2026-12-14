@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Reddit Investment Monitor · {{label}}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#192c39;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:0 4% 40px}header,nav,.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #ccd5da}header strong{letter-spacing:.12em;font-size:12px}
+mark{background:#ffeac4;color:#75460e;padding:4px 12px;border-radius:20px;font-weight:600;font-size:13px}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.16;margin:28px 0 12px;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 6px;letter-spacing:-.02em}
+small,footer{color:#536976;font-size:14px}nav{justify-content:flex-start;margin:20px 0}a{color:#006f6a;font-weight:600;text-underline-offset:4px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.tiles div{background:#133541;color:#c1e6e0;padding:16px;border-radius:12px;font-size:13px}.tiles strong{display:block;color:white;font-size:29px}
+article{background:white;border:1px solid #dce3e8;border-radius:14px;padding:22px;margin:15px 0;scroll-margin-top:12px}
+.scroll{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:10px;border-bottom:1px solid #e7ecef}th{font-size:12px;color:#5c7280;background:#f7f9fa}
+th:first-child,td:first-child{text-align:left}td:first-child{font-weight:650}tr:hover{background:#f0f9f7}
+input,button{font:inherit;padding:7px;border-radius:6px;border:1px solid #b8cbd3;background:white;max-width:100%}input[type=number]{width:90px}
+button{cursor:pointer;color:#066758}#risk{font-weight:bold;color:#106d62}.bar{display:inline-block;width:68px;margin-right:10px;text-align:left}.bar i{display:inline-block;height:8px;background:#0f9181;border-radius:3px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}article{padding:14px}td,th{padding:8px}nav{font-size:13px}}
+</style></head>
+<body><main>
+<header><strong>REDDIT INVESTMENT MONITOR</strong><mark>{{label}}</mark></header>
+<h1>What caught investors’ attention?</h1>
+<small>{{stamp}} · {% if demo %}All posts, prices and contracts are fictional. No accounts are connected.{% else %}Delayed sources · Private research{% endif %}</small>
+<div class="tiles">{% for value,name in [(current,'Posts · last 7 days'),(previous,'Posts · prior 7 days'),(subs,'Communities'),(quotes|length,'Watchlist symbols')] %}<div><strong>{{value}}</strong>{{name}}</div>{% endfor %}</div>
+<nav><a href="#p1">Watchlist</a><a href="#p2">Macro</a><a href="#p5">Price</a><a href="#p6">Volatility</a><a href="#p7">Stress test</a><a href="#p8">Fundamentals</a><a href="#p10">All symbols</a></nav>
+{% for name,description,columns,data in panels %}
+<article id="p{{loop.index}}">
+<div class="heading"><h2>{{name}}</h2>{% if loop.first %}<input type="search" aria-label="Filter symbols" id="filter" placeholder="Filter symbols">{% endif %}</div>
+<small>{{description}}</small>
+<div class="scroll"><table>
+<thead><tr>{% for h in columns %}<th>{{h}}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in data %}<tr {% if columns[0]=='Ticker' %}data-symbol="{{row[0]}}"{% endif %}>
+{% for cell in row %}<td>{% if name=='Watchlist' and loop.index==3 %}<span class="bar"><i style="width:{{100*cell/(data|map(attribute=2)|max)}}%"></i></span>{% endif %}{{cell}}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{columns|length}}">No qualifying observations</td></tr>{% endfor %}</tbody>
+</table></div></article>
+{% if name=='Assignment scenario' and quotes %}{% include 'assignment.html' %}{% endif %}
+{% endfor %}
+<footer>For research only. Discussion volume cannot establish investment quality. Missing quotes appear as dashes. {% if demo %}<a href="https://github.com/ariesmayol/reddit-investment-monitor">View the source and methodology</a>{% endif %}</footer>
+</main>
+<script>
+document.getElementById('filter').oninput=function(){
+ for(const row of document.querySelectorAll('[data-symbol]'))row.hidden=!row.dataset.symbol.includes(this.value.toUpperCase().trim());
+};
+</script></body></html>
