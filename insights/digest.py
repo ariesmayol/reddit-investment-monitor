@@ -86,6 +86,9 @@ def render(payload, output, demo):
         undefined=StrictUndefined,
     )
     html = env.get_template("dashboard.html").render(
+        chart_library=env.loader.get_source(env, "vendor/chart.js")[0],
+        chart_notice=env.loader.get_source(env, "vendor/NOTICE")[0],
+        chart_license=env.loader.get_source(env, "vendor/LICENSE")[0],
         panels=panels,
         quotes=quotes,
         stamp=stamp,

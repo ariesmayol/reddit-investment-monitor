@@ -68,3 +68,9 @@ Educational software only. The tool does not place orders. A high rank measures 
 Run `uv run --frozen python -m unittest discover -s tests`. After changing the renderer, regenerate the fixtures with `uv run --frozen python -m insights demo`, then copy only `build/demo/index.html` and `build/demo/report.md` to `docs/index.html` and `docs/demo.md`. CI verifies both.
 
 [MIT license](LICENSE) for the software. Third-party data rights remain with their providers. This is an independent project with no affiliation with Reddit or any market data provider.
+
+## Chart controls
+
+Select a watchlist symbol to inspect its daily candles and volume. Switch to a line chart, toggle the 20-session moving average or choose 21, 63 or 126 sessions. Prices and indicators are snapshots. The live adapter obtains up to six months of daily bars from Yahoo Finance. The public demo generates deterministic fictional bars, and its external link opens a blank TradingView workspace. In private mode the link passes the selected symbol to TradingView. Verify the exchange when symbols overlap.
+
+[TradingView Lightweight Charts™](https://www.tradingview.com/) 5.4.0 is bundled unmodified from the npm standalone production build under its own [Apache 2.0 license](insights/vendor/LICENSE) and [notice](insights/vendor/NOTICE). Chart rendering works locally. No brokerage account is connected.

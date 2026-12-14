@@ -1,9 +1,36 @@
 """Deterministic fictional records. No external files, API calls or clock dependencies."""
 
 from datetime import date, timedelta
+from random import Random
 
 from .quotes import BENCHMARKS, implied
 from .radar import classify, ranked
+
+
+def simulated_bars(day, price, change, seed):
+    rng = Random(734 + seed)
+    bars = []
+    value = price
+    while len(bars) < 126:
+        if day.weekday() < 5:
+            if len(bars) == 5:
+                value = price / (1 + change)
+            opening = value * (1 + rng.uniform(-0.023, 0.021))
+            bars.append(
+                dict(
+                    time=str(day),
+                    open=round(opening, 2),
+                    close=round(value, 2),
+                    high=round(
+                        max(opening, value) * (1 + rng.uniform(0.002, 0.016)), 2
+                    ),
+                    low=round(min(opening, value) * (1 - rng.uniform(0.002, 0.016)), 2),
+                    volume=rng.randint(500000, 3000000),
+                )
+            )
+            value = opening * (1 + rng.uniform(-0.012, 0.012))
+        day -= timedelta(days=1)
+    return list(reversed(bars))
 
 
 def fixture():
@@ -50,6 +77,9 @@ def fixture():
         quotes.append(
             dict(
                 ticker=t,
+                bars=simulated_bars(
+                    close, price, (-1) ** (i + 1) * (0.065 - i * 0.01), i
+                ),
                 price=price,
                 change=(-1) ** (i + 1) * (0.065 - i * 0.01),
                 close=str(close),

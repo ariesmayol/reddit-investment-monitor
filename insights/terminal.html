@@ -1,0 +1,121 @@
+{% set zh = not (demo is defined) %}
+{% set sample = demo|default(false) %}
+{% set watch = modules[0][3] if zh else panels[0][3] %}
+{% set tape = modules[2][3] if zh else panels[2][3] %}
+{% macro tr(en,cn) -%}{{cn if zh else en}}{%- endmacro %}
+<style>
+:root{--bg:#091018;--surface:#101b27;--edge:#233242;--ink:#ecf3fa;--dim:#9badc1;--up:#49dfb3;--down:#ff8391;--amber:#ffca75;--tint:#173337;--hover:#192a39;color-scheme:dark}
+:root.light{--bg:#eff3f6;--surface:#fff;--edge:#dce4eb;--ink:#132739;--dim:#50647a;--up:#00765d;--down:#c03952;--amber:#a05a00;--tint:#ddf5ed;--hover:#f3f7fa;color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:12px}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1330px;margin:auto;padding:0 3% 48px}
+header,.row,nav,.heading,.cluster{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,.heading{justify-content:space-between}header{padding:22px 0 18px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(17px,2vw,22px);letter-spacing:-.7px}h2,h3{font-size:18px;margin-bottom:6px}
+small,footer,.muted{font-size:13px;color:var(--dim)}footer{margin-top:18px}
+a,button{color:var(--up);text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
+input,select,button{max-width:100%;font:inherit;background:var(--bg);color:var(--ink);border-radius:7px;border:1px solid var(--edge);padding:7px 10px}
+button{font-size:13px;font-weight:550}button:hover,button[aria-pressed=true]{background:var(--tint);color:var(--up)}input[type=number]{width:90px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--up)}
+.logo{width:34px;height:34px;background:var(--up);border-radius:10px;display:grid;place-items:center}
+.pill{font:600 11px system-ui;letter-spacing:.5px;color:var(--amber);border:1px solid var(--edge);padding:6px 10px;border-radius:30px}
+.tape{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border:1px solid var(--edge);border-radius:12px;overflow:auto}
+.tape>div{padding:12px 17px;border-right:1px solid var(--edge);white-space:nowrap}.tape>div:last-child{border:0}
+.tape strong{font-size:17px;margin-right:8px}.up{color:var(--up)}.down{color:var(--down)}.mono{font-family:ui-monospace,monospace}
+.terminal{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin:16px 0}
+article,.panel{background:var(--surface);border:1px solid var(--edge);border-radius:14px;padding:20px;min-width:0}
+article{margin:14px 0}.cluster{gap:6px}.switch{display:flex;gap:3px}.switch button{background:transparent;border:1px solid transparent;padding:5px 9px;color:var(--dim)}
+.switch button[aria-pressed=true]{background:var(--tint);color:var(--up)}
+#chartHost{height:320px;position:relative;margin-top:6px}
+#readout{min-height:24px;margin:14px 0 0;font:12px/1.8 ui-monospace,monospace;color:var(--dim)}
+#activeSymbol{font-size:23px;font-weight:750;letter-spacing:-.6px}
+#last{font-size:23px;font-weight:500}.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.4px;color:var(--dim)}
+#side{padding:15px 6px 6px}.sidehead{padding:0 10px 12px}.stock{display:grid;width:100%;align-items:center;grid-template-columns:1.1fr 1fr .75fr .95fr;text-align:right;gap:6px;padding:11px 9px;background:transparent;border:1px solid transparent;font-size:13px}
+.stock:first-child{text-align:right}.stock span:first-child{text-align:left;font-weight:bold}.stock[aria-pressed=true]{border-color:var(--edge)}
+.stock svg{width:100%;height:25px}.stock.labels{font-size:11px;color:var(--dim);border-top:1px solid var(--edge);padding-bottom:4px}
+#picker{max-height:360px;overflow:auto}
+#focus{border-top:1px solid var(--edge);margin:14px 9px 0;padding:13px 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#focus b{display:block;font-size:16px}#focus small{font-size:12px}
+nav{margin:18px 0;gap:6px}nav a{padding:6px 11px;border:1px solid var(--edge);border-radius:20px;color:var(--dim);font-weight:550;font-size:13px}nav a:hover{color:var(--up);text-decoration:none;background:var(--tint)}
+.scroll{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{padding:10px 12px;border-bottom:1px solid var(--edge)}th{color:var(--dim);font-size:12px;font-weight:550;background:var(--bg)}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:650}
+tr:hover{background:var(--hover)}td button{color:var(--up);border:0;background:transparent;padding:2px}
+.bar{display:inline-block;width:60px;margin-right:8px;text-align:left}.bar i{display:inline-block;height:6px;border-radius:4px;background:var(--up)}
+#risk{color:var(--up);font-weight:600}article p{padding:12px 0}
+details{margin-top:10px;color:var(--dim);font-size:12px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#list{max-height:500px;overflow:auto}#list p{border-bottom:1px solid var(--edge)}
+#stats{color:var(--dim);margin:10px 0;font-size:13px}#stats strong{color:var(--ink)}
+@media(max-width:900px){.terminal{grid-template-columns:1fr}#picker{display:grid;grid-template-columns:1fr 1fr;gap:4px}.stock.labels{display:none}.stock{font-size:12px;grid-template-columns:1fr .8fr .6fr .9fr;padding:8px}.tape{grid-template-columns:repeat(5,minmax(152px,1fr))}.tape>div{padding:10px 12px}}
+@media(max-width:620px){main{padding:0 12px 24px}.panel,article{padding:13px}#chartHost{height:255px}#focus{grid-template-columns:repeat(4,1fr)}#focus small{font-size:10px}#picker{display:flex;overflow:auto}.stock{min-width:144px;display:flex;flex-wrap:wrap;justify-content:space-between;background:var(--bg)}.stock svg{display:none}.stock .count{width:100%;text-align:left}td,th{padding:9px}.heading input{width:100%}.tape strong{font-size:15px}#readout{font-size:11px}header{padding:14px 0}.switch button{padding:5px 7px}}
+</style>
+<header><div class="cluster"><div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#082028" stroke-width="2.4"><path d="M3 16L9 10L13 14L21 5M15 5H21V11M3 20H21"/></svg></div><h1>Reddit Investment Monitor</h1></div>
+<div class="cluster"><span class="pill">{{tr(label|default('Private snapshot'),'私有快照 · 延迟行情')}}</span><button id="mode" type="button">{{tr('Light mode','浅色模式')}}</button></div></header>
+<div id="stats">{% if zh %}{{header}}{% else %}{{stamp}}　·　<strong>{{current}}</strong> posts this week　·　{{previous}} last week　·　{{subs}} communities{% if sample %}　·　All prices, posts and contracts are fictional.{% endif %}{% endif %}</div>
+<div class="tape">{% for t,d,v,m in tape %}<div><small>{{t}}</small><br><strong>{{v}}</strong><span class="{{'down' if m.startswith('-') else 'up' if m.startswith('+') else 'muted'}}">{{m}}</span></div>{% endfor %}</div>
+<div class="terminal">
+<div class="panel"><div class="row"><div class="cluster"><span id="activeSymbol">—</span><span id="last"></span><span id="chg"></span></div>
+{% if not sample %}<a id="tv" hidden target="_blank" rel="noopener noreferrer">TradingView ↗</a>{% else %}<a href="https://www.tradingview.com/chart/" rel="noopener noreferrer" target="_blank">TradingView ↗</a>{% endif %}</div>
+<div class="row"><small id="asof"></small><div class="switch" id="periods"><button data-days="21">1M</button><button data-days="63" aria-pressed="true">3M</button><button data-days="126">6M</button></div></div>
+<div class="row"><div class="switch" id="styles"><button data-kind="candle" aria-pressed="true">{{tr('Candles','日 K')}}</button><button data-kind="area">{{tr('Line','折线')}}</button></div>
+<button id="maBtn" aria-pressed="true">MA 20</button></div>
+<div id="readout"></div><div id="chartHost"></div>
+<div class="row"><small><a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView Lightweight Charts™</a> · v5.4.0</small><small>{{tr('Daily bars · Volume','日线 · 成交量')}}</small></div>
+<details><summary>{{tr('Chart credits & license','图表版权与许可')}}</summary><pre>{{chart_notice}}
+{{chart_license}}</pre></details></div>
+<div class="panel" id="side"><div class="sidehead row"><strong>{{tr('Watchlist','动态观察')}}</strong><small>{{tr('Select a symbol','点击代码看图')}}</small></div>
+<div class="stock labels"><span>{{tr('Symbol','代码')}}</span><span>1M</span><span>{{tr('Stories','去重帖')}}</span><span>{{tr('5 days','5 日')}}</span></div>
+<div id="picker">{% for t,kind,score,stories,n,h,c in watch %}<button type="button" class="stock" data-code="{{t}}" data-score="{{score}}" data-subs="{{n}}"><span>{{t}}</span><svg viewBox="0 0 76 26" aria-hidden="true"></svg><span class="count">{{stories}}</span><span class="move">—</span></button>{% else %}<small>{{tr('No qualifying tickers','本期无入榜标的')}}</small>{% endfor %}</div>
+<div id="focus">{% for k,l in [('heat',tr('Heat score','热度分')),('breadth',tr('Communities','社区数')),('iv',tr('Est. put IV','估算 IV')),('rv',tr('Realized · 20D','20 日历史波动率'))] %}<div><small>{{l}}</small><b id="metric-{{k}}">—</b></div>{% endfor %}</div></div></div>
+<script>{{chart_library|safe}}</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),lib=window.LightweightCharts;
+const quotes={{quotes|tojson}}, lookup=new Map(quotes.map(q=>[q.ticker,q]));
+const pct=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%';
+let chart,days=63,kind='candle',showMA=true,active=quotes[0]?.ticker;
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
+function spark(btn){
+ const q=lookup.get(btn.dataset.code),line=btn.querySelector('svg'),move=btn.querySelector('.move');
+ if(!q)return;
+ if(Number.isFinite(q.change)){move.textContent=pct(q.change);move.className='move '+(q.change<0?'down':'up')}
+ const a=(q.bars||[]).slice(-21).map(b=>b.close);
+ if(a.length<2)return;
+ const min=Math.min(...a),max=Math.max(...a);
+ const path=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+ path.setAttribute('points',a.map((v,i)=>[2+72*i/(a.length-1),23-20*(v-min)/(max-min||1)].join(',')).join(' '));
+ path.setAttribute('fill','none');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke',a.at(-1)<a[0]?'var(--down)':'var(--up)');line.replaceChildren(path)
+}
+function draw(){
+ const q=lookup.get(active),host=$('chartHost'),bars=q?.bars||[];
+ if(chart){chart.remove();chart=null}host.replaceChildren();
+ for(const b of document.querySelectorAll('[data-code]'))b.setAttribute('aria-pressed',String(b.dataset.code===active));
+ const selected=document.querySelector('[data-code][aria-pressed=true]');
+ $('metric-heat').textContent=selected?.dataset.score||'—';
+ $('metric-breadth').textContent=selected?.dataset.subs||'—';
+ for(const field of ['iv','rv'])$('metric-'+field).textContent=Number.isFinite(q?.[field])?(100*q[field]).toFixed(1)+'%':'—';
+ $('activeSymbol').textContent=active||'—';$('last').textContent=q?.price?'$'+q.price.toFixed(2):'';
+ $('chg').textContent=Number.isFinite(q?.change)?pct(q.change)+' · 5D':'';
+ $('chg').className=q?.change<0?'down':'up';
+ $('asof').textContent=q?.close? q.close+' · USD · {{tr("Close","收盘")}}':'';
+ if($('tv')&&active){$('tv').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(active);$('tv').hidden=false}
+ $('readout').textContent='';
+ if(!lib||bars.length<2){host.textContent='{{tr("No usable price history","暂无可用历史行情")}}';return}
+ const up=css('up'),down=css('down'),grid=css('edge');
+ chart=lib.createChart(host,{autoSize:true,layout:{background:{color:css('surface')},textColor:css('dim'),fontSize:11,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:grid}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.26}},timeScale:{borderColor:grid,fixLeftEdge:true,fixRightEdge:true,minBarSpacing:1},handleScroll:{vertTouchDrag:false,mouseWheel:false},handleScale:{mouseWheel:false},crosshair:{mode:lib.CrosshairMode.Normal}});
+ const s=kind==='candle'?chart.addSeries(lib.CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false}):chart.addSeries(lib.AreaSeries,{lineColor:up,topColor:up+'50',bottomColor:up+'00',lineWidth:2});
+ s.setData(kind==='candle'?bars:bars.map(b=>({time:b.time,value:b.close})));
+ const v=chart.addSeries(lib.HistogramSeries,{priceScaleId:'volume',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
+ v.priceScale().applyOptions({scaleMargins:{top:.80,bottom:0}});
+ v.setData(bars.map(b=>({time:b.time,value:b.volume,color:(b.close>=b.open?up:down)+'67'})));
+ if(showMA){
+ const ma=chart.addSeries(lib.LineSeries,{color:css('amber'),lineWidth:2,lastValueVisible:false,priceLineVisible:false});
+ ma.setData(bars.slice(19).map((b,i)=>({time:b.time,value:bars.slice(i,i+20).reduce((sum,x)=>sum+x.close,0)/20})))}
+ function read(b){$('readout').textContent=b.time+'   O '+b.open.toFixed(2)+'   H '+b.high.toFixed(2)+'   L '+b.low.toFixed(2)+'   C '+b.close.toFixed(2)+'   Vol '+b.volume.toLocaleString('en-US')}
+ read(bars.at(-1));chart.subscribeCrosshairMove(p=>read(bars[p.logical]||bars.at(-1)));
+ chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-days)-.5,to:bars.length-.5})
+}
+for(const b of document.querySelectorAll('[data-code]')){spark(b);b.onclick=()=>{active=b.dataset.code;draw()}}
+for(const id of ['periods','styles'])$(id).onclick=e=>{if(!e.target.matches('button'))return;for(const b of $(id).children)b.setAttribute('aria-pressed',String(b===e.target));if(id==='periods')days=Number(e.target.dataset.days);else kind=e.target.dataset.kind;draw()};
+$('mode').onclick=()=>{const light=document.documentElement.classList.toggle('light');$('mode').textContent=light?'{{tr("Dark mode","深色模式")}}':'{{tr("Light mode","浅色模式")}}';draw()};
+$('maBtn').onclick=()=>{showMA=!showMA;$('maBtn').setAttribute('aria-pressed',String(showMA));draw()};
+draw()
+})();
+</script>

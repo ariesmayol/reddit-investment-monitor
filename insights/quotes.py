@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from .series import candles
 import requests
 from bs4 import BeautifulSoup
 
@@ -31,7 +32,7 @@ def history(t, today):
     data = get(
         "https://query1.finance.yahoo.com/v8/finance/chart/" + t,
         interval="1d",
-        range="3mo",
+        range="6mo",
     ).json()["chart"]["result"][0]
     raw = data["indicators"]["quote"][0]["close"]
     adj = data["indicators"]["adjclose"][0]["adjclose"]
@@ -44,7 +45,9 @@ def history(t, today):
     rv = statistics.stdev(
         math.log(b / a) for a, b in zip(prices, prices[1:])
     ) * math.sqrt(252)
+    bars = candles(dates, data["indicators"]["quote"][0], today)
     return dict(
+        bars=bars,
         close=d.isoformat(),
         price=spot,
         delta=prices[-1] - prices[-6],
